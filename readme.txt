@@ -117,3 +117,5 @@ Updated shared core to 1.0.1 for a faster, lighter disk scan.
 
 = 1.0.0 =
 Initial release.
+
+More free plugins and help from iWorks: https://iworks.ie/wp-tools/

@@ -41,3 +41,7 @@
 
 - Requires tools-core 1.2.19 for the refreshed shared footer actions.
 - Release version aligned to 1.2.19 across header, constant, Stable tag and changelog.
+
+## 1.2.19 footer
+
+- Pass site_page_url + service_line into shared core footer.

@@ -90,6 +90,8 @@ final class Plugin {
 				'description' => __( 'Read-only health check: server, WordPress, database, disk space and dead weight, with plain-English fixes.', 'iworksie-health-check' ),
 				'icon'        => 'dashicons-heart',
 				'tagline'     => __( 'Read-only: never changes your site\'s settings, content or files.', 'iworksie-health-check' ),
+				'site_page_url' => 'https://iworks.ie/wp-tools/health-check/',
+				'service_line'  => __( 'Rather someone fixed these for you? iWorks can look after your site on a yearly plan →', 'iworksie-health-check' ),
 			)
 		);
 
