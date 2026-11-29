@@ -4,7 +4,7 @@ Tags: health check, site health, diagnostics, disk space, performance
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.2
+Stable tag: 1.2.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -69,6 +69,11 @@ No. It makes no external HTTP requests and collects no analytics.
 
 == Changelog ==
 
+= 1.2.19 =
+* Version set to 1.2.19 for wordpress.org submission.
+* Updated shared core to 1.2.19 for the refreshed footer actions.
+* Backup warning no longer flags WordPress's own upgrade folder; exports are Recommended, real dumps stay Critical.
+
 = 1.1.2 =
 * Backup warning no longer flags WordPress's own upgrade folder; exports are Recommended, real dumps stay Critical.
 
@@ -91,6 +96,9 @@ No. It makes no external HTTP requests and collects no analytics.
 * Initial release: server, WordPress, database and disk checks, report, test email, Site Health bridge, WP-CLI.
 
 == Upgrade Notice ==
+
+= 1.2.19 =
+Updated shared core footer actions and kept the backup false-positive fix.
 
 = 1.1.1 =
 Admin notices no longer break the header; clearer disk results; backup warning lists the files.

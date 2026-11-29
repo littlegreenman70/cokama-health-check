@@ -40,3 +40,6 @@
 - Replace placeholder banner/icon artwork.
 - Confirm Stable tag / SVN trunk after plugin approval.
 - Core is public (`littlegreenman70/iworks-tools-core`); no private-token CI setup.
+
+### 2026-11-29 shared core refresh / 1.2.19
+- Health Check ships as 1.2.19 in this suite release and consumes tools-core 1.2.19 for the refreshed shared footer actions.

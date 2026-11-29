@@ -36,3 +36,8 @@
 - Screens adapted: empty state, accordion results, disk stat tiles + bar chart, monospace report, tools card.
 - Tagline matches readme: "Read-only: never changes your site's settings, content or files."
 - Playwright e2e in `tests/e2e/` with WP-CLI auth cookies; real screenshots in `.wordpress-org/` and `~/Downloads/iworks-health-check-screens/`.
+
+## v1.2.19 notes (2026-11-29 Europe/Dublin)
+
+- Requires tools-core 1.2.19 for the refreshed shared footer actions.
+- Release version aligned to 1.2.19 across header, constant, Stable tag and changelog.
