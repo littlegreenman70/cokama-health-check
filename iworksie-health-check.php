@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name:       iWorks.ie Health Check
- * Plugin URI:        https://www.iworks.ie
+ * Plugin URI:        https://iworks.ie/wp-tools/health-check/
  * Description:       Read-only site health checks with plain-English fixes, disk and dead-weight finder, and a shareable report. Never changes your site.
  * Version:           1.2.19
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            iWorks.ie
- * Author URI:        https://www.iworks.ie
+ * Author URI:        https://iworks.ie/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       iworksie-health-check
