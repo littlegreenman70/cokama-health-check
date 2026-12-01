@@ -102,6 +102,35 @@ final class CustomLayoutDiskSummaryTest extends TestCase {
 		$this->assertSame( 125, $summary['breakdown']['outside'] );
 	}
 
+	public function test_breakdown_measures_uploads_missing_from_tree() {
+		$uploads = sys_get_temp_dir() . '/cokama-hc-up-' . uniqid( '', true );
+		mkdir( $uploads, 0777, true );
+		file_put_contents( $uploads . '/a.bin', str_repeat( 'u', 400 ) );
+		Functions\when( 'wp_upload_dir' )->justReturn(
+			array(
+				'basedir' => $uploads,
+			)
+		);
+		try {
+			$summary = DiskSummary::from_job(
+				array(
+					'total_bytes' => 100,
+					'tree'        => array(
+						'path'     => '/srv/wordpress',
+						'bytes'    => 100,
+						'is_dir'   => true,
+						'children' => array(),
+					),
+				)
+			);
+			$this->assertSame( 400, $summary['breakdown']['uploads'] );
+			$this->assertSame( 500, $summary['total_bytes'] );
+		} finally {
+			unlink( $uploads . '/a.bin' );
+			rmdir( $uploads );
+		}
+	}
+
 	public function test_shallow_find_scans_custom_content_dir() {
 		$root = sys_get_temp_dir() . '/cokama-hc-layout-' . uniqid( '', true );
 		mkdir( $root, 0777, true );

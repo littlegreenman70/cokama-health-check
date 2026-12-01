@@ -40,9 +40,9 @@ final class DiskSummary {
 		$overflow       = isset( $result['dead_files_overflow'] ) ? (int) $result['dead_files_overflow'] : 0;
 		$overflow_bytes = isset( $result['dead_files_overflow_bytes'] ) ? (int) $result['dead_files_overflow_bytes'] : 0;
 
-		$breakdown = self::wp_content_breakdown_from_tree( $tree, $total_bytes );
-		$top       = self::top_folders_from_tree( $tree, 20 );
-		$risks     = self::web_root_risks_from_lists( $dead, $top_files );
+		list( $breakdown, $total_bytes ) = self::wp_content_breakdown_from_tree( $tree, $total_bytes );
+		$top                             = self::top_folders_from_tree( $tree, 20 );
+		$risks                           = self::web_root_risks_from_lists( $dead, $top_files );
 
 		$dead_bytes = 0;
 		$dead_items = array();
@@ -138,7 +138,7 @@ final class DiskSummary {
 	/**
 	 * @param array<string,mixed> $tree        Tree.
 	 * @param int                 $total_bytes Scan total.
-	 * @return array<string,int>
+	 * @return array{0:array<string,int>,1:int}
 	 */
 	private static function wp_content_breakdown_from_tree( array $tree, $total_bytes = 0 ) {
 		$content = defined( 'WP_CONTENT_DIR' ) ? wp_normalize_path( WP_CONTENT_DIR ) : '';
@@ -165,22 +165,96 @@ final class DiskSummary {
 			$out['plugins'] += self::tree_bytes( $tree, $mu );
 		}
 
+		$added = 0;
+		foreach ( array(
+			'uploads' => $uploads,
+			'plugins' => $plugins,
+			'themes'  => $themes,
+			'content' => $content,
+		) as $key => $path ) {
+			$disk = self::measure_dir_bytes( $path );
+			if ( $disk > $out[ $key ] ) {
+				$added      += $disk - $out[ $key ];
+				$out[ $key ] = $disk;
+			}
+		}
+		if ( '' !== $mu && ( '' === $plugins || ! self::path_is_under( $mu, $plugins ) ) ) {
+			$mu_disk = self::measure_dir_bytes( $mu );
+			$mu_tree = self::tree_bytes( $tree, $mu );
+			if ( $mu_disk > $mu_tree ) {
+				$out['plugins'] += $mu_disk - $mu_tree;
+				$added          += $mu_disk - $mu_tree;
+			}
+		}
+		$total_bytes = (int) $total_bytes + $added;
+
 		$inside_content = 0;
-		foreach ( array( $uploads, $plugins, $mu, $themes ) as $path ) {
-			if ( '' !== $path && '' !== $content && self::path_is_under( $path, $content ) ) {
-				$inside_content += self::tree_bytes( $tree, $path );
+		if ( '' !== $content ) {
+			if ( '' !== $uploads && self::path_is_under( $uploads, $content ) ) {
+				$inside_content += $out['uploads'];
+			}
+			if ( '' !== $plugins && self::path_is_under( $plugins, $content ) ) {
+				$inside_content += $out['plugins'];
+			}
+			if ( '' !== $themes && self::path_is_under( $themes, $content ) ) {
+				$inside_content += $out['themes'];
 			}
 		}
 		$out['other'] = max( 0, $out['content'] - $inside_content );
 
 		$accounted = $out['content'];
-		foreach ( array( $uploads, $plugins, $mu, $themes ) as $path ) {
-			if ( '' !== $path && ( '' === $content || ! self::path_is_under( $path, $content ) ) ) {
-				$accounted += self::tree_bytes( $tree, $path );
-			}
+		if ( '' === $content || ! self::path_is_under( $uploads, $content ) ) {
+			$accounted += $out['uploads'];
 		}
-		$out['outside'] = max( 0, (int) $total_bytes - $accounted );
-		return $out;
+		if ( '' === $content || ! self::path_is_under( $plugins, $content ) ) {
+			$accounted += $out['plugins'];
+		}
+		if ( '' === $content || ! self::path_is_under( $themes, $content ) ) {
+			$accounted += $out['themes'];
+		}
+		$out['outside'] = max( 0, $total_bytes - $accounted );
+		return array( $out, $total_bytes );
+	}
+
+	/**
+	 * Sum file sizes under $path. Skips symlinks. Caps time and file count.
+	 *
+	 * @param string $path Directory.
+	 * @return int
+	 */
+	private static function measure_dir_bytes( $path ) {
+		$path = rtrim( wp_normalize_path( (string) $path ), '/' );
+		if ( '' === $path || ! is_dir( $path ) || ! is_readable( $path ) ) {
+			return 0;
+		}
+		$deadline = microtime( true ) + 3.0;
+		$max_n    = 20000;
+		$bytes    = 0;
+		$n        = 0;
+		try {
+			$iterator = new \RecursiveIteratorIterator(
+				new \RecursiveDirectoryIterator(
+					$path,
+					\FilesystemIterator::SKIP_DOTS | \FilesystemIterator::CURRENT_AS_FILEINFO
+				),
+				\RecursiveIteratorIterator::SELF_FIRST
+			);
+			foreach ( $iterator as $info ) {
+				if ( microtime( true ) > $deadline || $n >= $max_n ) {
+					break;
+				}
+				++$n;
+				if ( $info->isLink() ) {
+					continue;
+				}
+				if ( $info->isFile() ) {
+					$bytes += (int) $info->getSize();
+				}
+			}
+		} catch ( \Exception $e ) {
+			return $bytes;
+		}
+		return $bytes;
 	}
 
 	/**

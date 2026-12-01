@@ -156,15 +156,17 @@ rm -rf /var/www/html/wp-content
 mkdir -p /var/www/uploads/2026 /var/www/plugins/cokama-seed /var/www/content/themes/cokama-seed /var/www/content/upgrade
 printf '<?php\n/* Plugin Name: Cokama Seed */\n' > /var/www/plugins/cokama-seed/cokama-seed.php
 printf '/* Theme Name: Cokama Seed */\n' > /var/www/content/themes/cokama-seed/style.css
-dd if=/dev/zero of=/var/www/uploads/2026/cokama-seed.bin bs=1048576 count=2 status=none
-dd if=/dev/zero of=/var/www/plugins/cokama-seed/seed.bin bs=1048576 count=2 status=none
-dd if=/dev/zero of=/var/www/content/themes/cokama-seed/seed.bin bs=1048576 count=2 status=none
+php -r 'file_put_contents("/var/www/uploads/2026/cokama-seed.bin", str_repeat("U", 2097152));'
+php -r 'file_put_contents("/var/www/plugins/cokama-seed/seed.bin", str_repeat("P", 2097152));'
+php -r 'file_put_contents("/var/www/content/themes/cokama-seed/seed.bin", str_repeat("T", 2097152));'
 chmod -R a+rX /var/www/content /var/www/plugins /var/www/uploads
 chown -R www-data:www-data /var/www/content /var/www/plugins /var/www/uploads
 ls -ld /var/www/content /var/www/plugins /var/www/uploads /var/www/content/themes
 ls -l /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bin /var/www/content/themes/cokama-seed/seed.bin
 apache2ctl restart >/dev/null 2>&1 || apachectl restart >/dev/null 2>&1 || true
 EOS
+echo "   core VERSION: $(wp eval 'echo Cokama\HealthCheck\Vendor\Cokama\Core\Core::VERSION;')"
+echo "   seed sizes: $(wp eval 'echo implode(" ", array_map("filesize", array("/var/www/uploads/2026/cokama-seed.bin","/var/www/plugins/cokama-seed/seed.bin","/var/www/content/themes/cokama-seed/seed.bin")));')"
 echo "   outermost roots: $(wp eval 'echo implode(" ", Cokama\HealthCheck\Vendor\Cokama\Core\Filesystem\SizeScanner::outermost_allowed_roots());')"
 
 IP="$(docker inspect -f "{{(index .NetworkSettings.Networks \"$NET\").IPAddress}}" "$WP")"
@@ -185,29 +187,34 @@ if [ "$dash" = "200" ]; then pass "wp-admin dashboard HTTP 200"; else fail "wp-a
 docker exec "$WP" bash -s <<'EOS'
 set -euo pipefail
 rm -rf /var/www/html/wp-content
-cat > /var/www/html/cokama-layout-check.php <<'PHP'
+mkdir -p /var/www/content/mu-plugins
+cat > /var/www/content/mu-plugins/cokama-layout-check.php <<'PHP'
 <?php
-header('Content-Type: text/plain');
-echo 'open_basedir=', (string) ini_get('open_basedir'), "\n";
-foreach (array('/var/www/content', '/var/www/plugins', '/var/www/uploads', '/var/www/html') as $p) {
-	echo $p,
-		' dir=', is_dir($p) ? '1' : '0',
-		' read=', is_readable($p) ? '1' : '0',
-		' link=', is_link($p) ? '1' : '0',
-		"\n";
-}
-foreach (array(
-	'/var/www/uploads/2026/cokama-seed.bin',
-	'/var/www/plugins/cokama-seed/seed.bin',
-	'/var/www/content/themes/cokama-seed/seed.bin',
-) as $f) {
-	$sz = is_file($f) ? (int) filesize($f) : -1;
-	echo $f, ' size=', $sz, ' read=', is_readable($f) ? '1' : '0', "\n";
-}
+/**
+ * Plugin Name: Cokama layout check
+ */
+add_action(
+	'admin_init',
+	static function () {
+		$lines   = array();
+		$lines[] = 'open_basedir=' . (string) ini_get( 'open_basedir' );
+		foreach ( array( '/var/www/content', '/var/www/plugins', '/var/www/uploads', '/var/www/html' ) as $p ) {
+			$lines[] = $p . ' dir=' . ( is_dir( $p ) ? '1' : '0' ) . ' read=' . ( is_readable( $p ) ? '1' : '0' );
+		}
+		foreach ( array(
+			'/var/www/uploads/2026/cokama-seed.bin',
+			'/var/www/plugins/cokama-seed/seed.bin',
+			'/var/www/content/themes/cokama-seed/seed.bin',
+		) as $f ) {
+			$sz      = is_file( $f ) ? (int) filesize( $f ) : -1;
+			$lines[] = $f . ' size=' . $sz;
+		}
+		file_put_contents( '/tmp/cokama-layout-check.txt', implode( "\n", $lines ) );
+	}
+);
 PHP
+chown -R www-data:www-data /var/www/content/mu-plugins
 EOS
-echo "   apache layout: $("${C[@]}" http://localhost/cokama-layout-check.php | tr '\n' ' | ')"
-docker exec "$WP" rm -f /var/www/html/cokama-layout-check.php /var/www/html/.maintenance
 
 code="$("${C[@]}" -o "$WORK/page.html" -w '%{http_code}' 'http://localhost/wp-admin/admin.php?page=cokama-health-check')"
 if [ "$code" = "200" ] && grep -q "Health Check" "$WORK/page.html"; then
@@ -215,6 +222,7 @@ if [ "$code" = "200" ] && grep -q "Health Check" "$WORK/page.html"; then
 else
 	fail "admin screen (HTTP $code)"
 fi
+echo "   apache layout: $(docker exec "$WP" sh -c 'cat /tmp/cokama-layout-check.txt 2>/dev/null || echo missing' | tr '\n' ' | ')"
 
 python3 - "$WORK/page.html" "$WORK/nonces.txt" <<'PY'
 import re, sys
