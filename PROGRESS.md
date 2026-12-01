@@ -57,3 +57,7 @@
 - Admin HTML echoed through `wp_kses()` with `UI::allowed_html()`.
 - Custom-layout unit test for dirs outside the default content layout.
 - Shared core 1.3.0 (`cokama/tools-core`).
+
+## 2026-12-01 (Prompt 15 follow-up)
+
+- Require tagged `cokama/tools-core` ^1.3 so CI can resolve the renamed core on GitHub main.
