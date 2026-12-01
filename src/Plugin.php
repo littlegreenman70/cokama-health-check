@@ -136,7 +136,7 @@ final class Plugin {
 		wp_enqueue_script(
 			'cokama-hc-admin',
 			COKAMA_HC_URL . 'assets/js/admin.js',
-			array( 'cokama-hc-iwt-core' ),
+			array( 'cokama_hc-iwt-core' ),
 			COKAMA_HC_VERSION,
 			true
 		);
@@ -154,7 +154,7 @@ final class Plugin {
 		wp_enqueue_style(
 			'cokama-hc-admin',
 			COKAMA_HC_URL . 'assets/css/admin.css',
-			array( 'cokama-hc-iwt-core' ),
+			array( 'cokama_hc-iwt-core' ),
 			COKAMA_HC_VERSION
 		);
 	}
