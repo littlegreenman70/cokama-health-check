@@ -2,13 +2,13 @@
 /**
  * Build a redacted Markdown report.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Support;
+namespace Cokama\HealthCheck\Support;
 
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Result;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Report;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Result;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Report;
 
 /**
  * Assembles environment + results without secrets.
@@ -63,7 +63,7 @@ final class ReportBuilder {
 		);
 
 		$markdown = Report::from_results(
-			'iWorks.ie Health Check report',
+			'Cokama Health Check report',
 			$objects,
 			$meta
 		);

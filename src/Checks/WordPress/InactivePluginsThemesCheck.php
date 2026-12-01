@@ -2,13 +2,13 @@
 /**
  * Inactive plugins and themes.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Checks\WordPress;
+namespace Cokama\HealthCheck\Checks\WordPress;
 
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Check;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Result;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Check;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Result;
 
 /**
  * Lists inactive plugins/themes.
@@ -22,7 +22,7 @@ final class InactivePluginsThemesCheck implements Check {
 
 	/** @return string */
 	public function label() {
-		return __( 'Inactive plugins and themes', 'iworksie-health-check' );
+		return __( 'Inactive plugins and themes', 'cokama-health-check' );
 	}
 
 	/** @return string */
@@ -55,8 +55,8 @@ final class InactivePluginsThemesCheck implements Check {
 			$inactive_themes[] = $slug;
 		}
 
-		$why   = __( 'Inactive plugins and themes still sit on disk. Attackers can target known bugs in unused code, and they clutter updates.', 'iworksie-health-check' );
-		$fix   = __( 'Delete plugins and themes you do not need (after a backup). Keep one default theme as a fallback.', 'iworksie-health-check' );
+		$why   = __( 'Inactive plugins and themes still sit on disk. Attackers can target known bugs in unused code, and they clutter updates.', 'cokama-health-check' );
+		$fix   = __( 'Delete plugins and themes you do not need (after a backup). Keep one default theme as a fallback.', 'cokama-health-check' );
 		$data  = array(
 			'inactive_plugins' => $inactive,
 			'inactive_themes'  => $inactive_themes,
@@ -68,7 +68,7 @@ final class InactivePluginsThemesCheck implements Check {
 				$this->label(),
 				sprintf(
 					/* translators: 1: inactive plugin count, 2: inactive theme count */
-					__( '%1$d inactive plugin(s) and %2$d inactive theme(s) found.', 'iworksie-health-check' ),
+					__( '%1$d inactive plugin(s) and %2$d inactive theme(s) found.', 'cokama-health-check' ),
 					count( $inactive ),
 					count( $inactive_themes )
 				),
@@ -81,10 +81,10 @@ final class InactivePluginsThemesCheck implements Check {
 		}
 		return Result::good(
 			$this->label(),
-			__( 'No inactive plugins or themes found.', 'iworksie-health-check' ),
+			__( 'No inactive plugins or themes found.', 'cokama-health-check' ),
 			array(
 				'why'  => $why,
-				'fix'  => __( 'No action needed.', 'iworksie-health-check' ),
+				'fix'  => __( 'No action needed.', 'cokama-health-check' ),
 				'data' => $data,
 			)
 		);

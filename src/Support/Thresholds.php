@@ -2,13 +2,13 @@
 /**
  * Configurable thresholds for health checks.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Support;
+namespace Cokama\HealthCheck\Support;
 
 /**
- * Central thresholds, filterable via `iwiehc_thresholds`.
+ * Central thresholds, filterable via `cokama_hc_thresholds`.
  */
 final class Thresholds {
 
@@ -39,7 +39,7 @@ final class Thresholds {
 	 */
 	public static function all() {
 		$defaults = self::defaults();
-		$filtered = apply_filters( 'iwiehc_thresholds', $defaults );
+		$filtered = apply_filters( 'cokama_hc_thresholds', $defaults );
 		return is_array( $filtered ) ? array_merge( $defaults, $filtered ) : $defaults;
 	}
 

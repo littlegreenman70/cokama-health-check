@@ -2,6 +2,8 @@
 
 | Date (Europe/Dublin) | Decision | Reason |
 |----------------------|----------|--------|
+| 2026-12-01 | Rename to Cokama Health Check 1.2.20 (`cokama-health-check`, `COKAMA_HC_`, `cokama_hc_`). | wordpress.org pending review: iWorks.ie overlaps another publisher. |
+| 2026-12-01 | Disk helpers take `WP_CONTENT_DIR`, `wp_upload_dir()`, `WP_PLUGIN_DIR`, `WPMU_PLUGIN_DIR`, `get_theme_root()`. | Reviewer hardcoded-path findings. |
 | 2026-11-26 | Place repo at `/opt/homebrew/var/www/iworksie-health-check` | Sibling of core and the local WP test bed. |
 | 2026-11-26 | wordpress.org contributor is `littlegreenman` | Plugin slug / text domain / prefix stay `iworksie-health-check`; the w.org account is separate. |
 | 2026-11-26 | Final `.wordpress-org` banner/icon artwork is placeholder solid-colour wordmark images | Final design pending; Plugin Check and listing layout can proceed. |

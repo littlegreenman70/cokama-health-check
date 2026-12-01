@@ -2,12 +2,12 @@
 /**
  * Every registered check returns a valid Result.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Tests\Integration;
+namespace Cokama\HealthCheck\Tests\Integration;
 
-use IWorksIE\HealthCheck\Plugin;
+use Cokama\HealthCheck\Plugin;
 use WP_UnitTestCase;
 
 /**

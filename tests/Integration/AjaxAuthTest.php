@@ -2,10 +2,10 @@
 /**
  * AJAX endpoints reject bad nonce / non-admin.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Tests\Integration;
+namespace Cokama\HealthCheck\Tests\Integration;
 
 use WP_Ajax_UnitTestCase;
 
@@ -24,7 +24,7 @@ final class AjaxAuthTest extends WP_Ajax_UnitTestCase {
 		$_POST['nonce']    = 'bad';
 		$_POST['check_id'] = 'php_version';
 		try {
-			$this->_handleAjax( 'iwiehc_run_check' );
+			$this->_handleAjax( 'cokama_hc_run_check' );
 			$this->fail( 'Expected ajax die for bad nonce' );
 		} catch ( \WPAjaxDieStopException $e ) {
 			$this->assertSame( '-1', $e->getMessage() );
@@ -38,9 +38,9 @@ final class AjaxAuthTest extends WP_Ajax_UnitTestCase {
 	 */
 	public function test_test_email_rejects_subscriber() {
 		$this->_setRole( 'subscriber' );
-		$_POST['nonce'] = wp_create_nonce( 'iwiehc_test_email' );
+		$_POST['nonce'] = wp_create_nonce( 'cokama_hc_test_email' );
 		try {
-			$this->_handleAjax( 'iwiehc_test_email' );
+			$this->_handleAjax( 'cokama_hc_test_email' );
 			$this->fail( 'Expected ajax die for subscriber' );
 		} catch ( \WPAjaxDieStopException $e ) {
 			$this->assertTrue( true );

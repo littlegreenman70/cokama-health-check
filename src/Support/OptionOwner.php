@@ -2,10 +2,10 @@
 /**
  * Guess which plugin owns an option by name prefix.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Support;
+namespace Cokama\HealthCheck\Support;
 
 /**
  * Heuristic option ownership.

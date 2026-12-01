@@ -2,10 +2,10 @@
 /**
  * Byte and memory string helpers.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Support;
+namespace Cokama\HealthCheck\Support;
 
 /**
  * Parse and format byte sizes.
@@ -53,7 +53,7 @@ final class Bytes {
 	public static function format( $bytes ) {
 		$bytes = (int) $bytes;
 		if ( $bytes < 0 ) {
-			return __( 'unlimited', 'iworksie-health-check' );
+			return __( 'unlimited', 'cokama-health-check' );
 		}
 		$units    = array( 'B', 'KB', 'MB', 'GB', 'TB' );
 		$unit_max = count( $units ) - 1;

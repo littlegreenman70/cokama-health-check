@@ -2,10 +2,10 @@
 /**
  * Persist check results between admin loads.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Support;
+namespace Cokama\HealthCheck\Support;
 
 /**
  * Non-autoloaded option cache for check results.
@@ -14,8 +14,8 @@ namespace IWorksIE\HealthCheck\Support;
  */
 final class ResultsCache {
 
-	const OPTION = 'iwiehc_results';
-	const DISK   = 'iwiehc_disk_scan';
+	const OPTION = 'cokama_hc_results';
+	const DISK   = 'cokama_hc_disk_scan';
 
 	/**
 	 * Replace the full results set (CLI / internal).
@@ -185,11 +185,11 @@ final class ResultsCache {
 	public static function last_checked_label() {
 		$data = self::load();
 		if ( null === $data || empty( $data['time'] ) ) {
-			return __( 'Not checked yet.', 'iworksie-health-check' );
+			return __( 'Not checked yet.', 'cokama-health-check' );
 		}
 		return sprintf(
 			/* translators: %s: human time difference */
-			__( 'Last checked %s ago', 'iworksie-health-check' ),
+			__( 'Last checked %s ago', 'cokama-health-check' ),
 			human_time_diff( (int) $data['time'], time() )
 		);
 	}

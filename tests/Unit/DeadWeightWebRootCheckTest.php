@@ -2,18 +2,20 @@
 /**
  * Backup web-root check: ignore WP upgrade folders, empty dirs, severity split.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Tests\Unit;
+namespace Cokama\HealthCheck\Tests\Unit;
 
 use Brain\Monkey;
 use Brain\Monkey\Functions;
-use IWorksIE\HealthCheck\Checks\Disk\DeadWeightWebRootCheck;
+use Cokama\HealthCheck\Checks\Disk\DeadWeightWebRootCheck;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \IWorksIE\HealthCheck\Checks\Disk\DeadWeightWebRootCheck
+ * @covers \Cokama\HealthCheck\Checks\Disk\DeadWeightWebRootCheck
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  */
 final class DeadWeightWebRootCheckTest extends TestCase {
 
@@ -36,15 +38,33 @@ final class DeadWeightWebRootCheckTest extends TestCase {
 			}
 		);
 
-		$this->tmpdir = sys_get_temp_dir() . '/iwiehc-backup-' . uniqid( '', true );
+		$this->tmpdir = sys_get_temp_dir() . '/cokama-hc-backup-' . uniqid( '', true );
 		mkdir( $this->tmpdir . '/wp-content/upgrade-temp-backup', 0777, true );
 		mkdir( $this->tmpdir . '/wp-content/upgrade', 0777, true );
+		if ( ! defined( 'ABSPATH' ) ) {
+			define( 'ABSPATH', $this->tmpdir . '/' );
+		}
+		if ( ! defined( 'WP_CONTENT_DIR' ) ) {
+			define( 'WP_CONTENT_DIR', $this->tmpdir . '/wp-content' );
+		}
 	}
 
 	protected function tearDown(): void {
 		$this->rmTree( $this->tmpdir );
 		Monkey\tearDown();
 		parent::tearDown();
+	}
+
+	/**
+	 * Scan the test root and its content directory, matching production.
+	 *
+	 * @return array<int,array{path:string,bytes:int,is_dir:bool}>
+	 */
+	private function shallow_scan() {
+		return DeadWeightWebRootCheck::shallow_find(
+			$this->tmpdir,
+			array( $this->tmpdir . '/wp-content' )
+		);
 	}
 
 	/**
@@ -78,7 +98,7 @@ final class DeadWeightWebRootCheckTest extends TestCase {
 		$this->assertTrue( DeadWeightWebRootCheck::is_ignored_path( $empty ) );
 
 		file_put_contents( $empty . '/rollback.php', '<?php' );
-		$found = DeadWeightWebRootCheck::shallow_find( $this->tmpdir );
+		$found = $this->shallow_scan();
 		foreach ( $found as $row ) {
 			$this->assertStringNotContainsString( 'upgrade-temp-backup', $row['path'] );
 		}
@@ -97,7 +117,7 @@ final class DeadWeightWebRootCheckTest extends TestCase {
 	public function test_ignores_empty_backup_folder() {
 		$dir = $this->tmpdir . '/wp-content/backup-old';
 		mkdir( $dir, 0777, true );
-		$found = DeadWeightWebRootCheck::shallow_find( $this->tmpdir );
+		$found = $this->shallow_scan();
 		foreach ( $found as $row ) {
 			$this->assertStringNotContainsString( 'backup-old', $row['path'] );
 		}
@@ -118,7 +138,7 @@ final class DeadWeightWebRootCheckTest extends TestCase {
 		file_put_contents( $this->tmpdir . '/wp-content/backup.zip', 'PK' );
 		file_put_contents( $this->tmpdir . '/x.wpress', 'AI1WM' );
 
-		$found      = DeadWeightWebRootCheck::shallow_find( $this->tmpdir );
+		$found      = $this->shallow_scan();
 		$classified = DeadWeightWebRootCheck::classify_matches( $found );
 		$paths      = array_map(
 			static function ( $row ) {
@@ -142,7 +162,7 @@ final class DeadWeightWebRootCheckTest extends TestCase {
 		$file = $this->tmpdir . '/wp-content/backup-home-elementor-data.json';
 		file_put_contents( $file, '{"ok":true}' );
 
-		$found      = DeadWeightWebRootCheck::shallow_find( $this->tmpdir );
+		$found      = $this->shallow_scan();
 		$classified = DeadWeightWebRootCheck::classify_matches( $found );
 
 		$this->assertFalse( $classified['has_critical'] );
@@ -154,7 +174,7 @@ final class DeadWeightWebRootCheckTest extends TestCase {
 	public function test_filter_adds_ignored_path() {
 		Functions\when( 'apply_filters' )->alias(
 			static function ( $tag, $value ) {
-				if ( 'iworks_tools_backup_ignore_paths' === $tag && is_array( $value ) ) {
+				if ( 'cokama_tools_backup_ignore_paths' === $tag && is_array( $value ) ) {
 					$value[] = 'wp-content/my-safe-backups';
 				}
 				return $value;
@@ -166,7 +186,7 @@ final class DeadWeightWebRootCheckTest extends TestCase {
 		file_put_contents( $dir . '/dump.sql', 'DUMP' );
 
 		$this->assertTrue( DeadWeightWebRootCheck::is_ignored_path( $dir ) );
-		$found = DeadWeightWebRootCheck::shallow_find( $this->tmpdir );
+		$found = $this->shallow_scan();
 		foreach ( $found as $row ) {
 			$this->assertStringNotContainsString( 'my-safe-backups', $row['path'] );
 		}

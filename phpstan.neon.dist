@@ -5,7 +5,7 @@ parameters:
 	level: 6
 	treatPhpDocTypesAsCertain: false
 	paths:
-		- iworksie-health-check.php
+		- cokama-health-check.php
 		- uninstall.php
 		- src
 	bootstrapFiles:

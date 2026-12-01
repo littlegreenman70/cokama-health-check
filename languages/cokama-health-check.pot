@@ -1,62 +1,62 @@
-# Copyright (C) 2026 iWorks.ie
+# Copyright (C) 2026 iWorks Ireland
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: iWorks.ie Health Check 1.2.19\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/iworksie-health-check\n"
+"Project-Id-Version: Cokama Health Check 1.2.20\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/cokama-health-check\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T16:54:17+00:00\n"
+"POT-Creation-Date: 2026-12-01T09:50:12+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
-"X-Domain: iworksie-health-check\n"
+"X-Domain: cokama-health-check\n"
 
 #. Plugin Name of the plugin
-#: iworksie-health-check.php
-msgid "iWorks.ie Health Check"
+#: cokama-health-check.php
+msgid "Cokama Health Check"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: iworksie-health-check.php
+#: cokama-health-check.php
 msgid "https://iworks.ie/wp-tools/health-check/"
 msgstr ""
 
 #. Description of the plugin
-#: iworksie-health-check.php
+#: cokama-health-check.php
 msgid "Read-only site health checks with plain-English fixes, disk and dead-weight finder, and a shareable report. Never changes your site."
 msgstr ""
 
 #. Author of the plugin
-#: iworksie-health-check.php
-msgid "iWorks.ie"
+#: cokama-health-check.php
+msgid "iWorks Ireland"
 msgstr ""
 
 #. Author URI of the plugin
-#: iworksie-health-check.php
+#: cokama-health-check.php
 msgid "https://iworks.ie/"
 msgstr ""
 
 #. translators: 1: required PHP version, 2: current PHP version
-#: iworksie-health-check.php:47
+#: cokama-health-check.php:47
 #, php-format
-msgid "iWorks.ie Health Check requires PHP %1$s or higher. This site is running PHP %2$s."
+msgid "Cokama Health Check requires PHP %1$s or higher. This site is running PHP %2$s."
 msgstr ""
 
 #. translators: 1: required WordPress version, 2: current WordPress version
-#: iworksie-health-check.php:60
+#: cokama-health-check.php:60
 #, php-format
-msgid "iWorks.ie Health Check requires WordPress %1$s or higher. This site is running WordPress %2$s."
+msgid "Cokama Health Check requires WordPress %1$s or higher. This site is running WordPress %2$s."
 msgstr ""
 
-#: iworksie-health-check.php:71
-msgid "iWorks.ie Health Check is missing its vendor-prefixed library. Run composer install, or install the release zip from wordpress.org."
+#: cokama-health-check.php:71
+msgid "Cokama Health Check is missing its vendor-prefixed library. Run composer install, or install the release zip from wordpress.org."
 msgstr ""
 
-#: iworksie-health-check.php:101
-msgid "iWorks.ie Health Check could not load its shared tools library."
+#: cokama-health-check.php:101
+msgid "Cokama Health Check could not load its shared tools library."
 msgstr ""
 
 #: src/Admin/Ajax.php:122
@@ -66,12 +66,12 @@ msgstr ""
 #. translators: %s: site name
 #: src/Admin/Ajax.php:138
 #, php-format
-msgid "[%s] iWorks.ie Health Check test email"
+msgid "[%s] Cokama Health Check test email"
 msgstr ""
 
 #: src/Admin/Ajax.php:141
 msgid ""
-"This is a test email from iWorks.ie Health Check.\n"
+"This is a test email from Cokama Health Check.\n"
 "\n"
 "If you received this, WordPress was able to hand the message to the mail system. That does not always mean an inbox accepted it.\n"
 ""
@@ -198,12 +198,12 @@ msgid "Critical: backup files or folders were found under the web root. Anyone w
 msgstr ""
 
 #: src/Admin/Screens.php:360
-#: src/Checks/Disk/DeadWeightWebRootCheck.php:339
+#: src/Checks/Disk/DeadWeightWebRootCheck.php:343
 msgid "folder"
 msgstr ""
 
 #: src/Admin/Screens.php:360
-#: src/Checks/Disk/DeadWeightWebRootCheck.php:339
+#: src/Checks/Disk/DeadWeightWebRootCheck.php:343
 msgid "file"
 msgstr ""
 
@@ -231,7 +231,7 @@ msgid "Send test email"
 msgstr ""
 
 #: src/Admin/Screens.php:417
-msgid "Sends a test message to the site admin email via wp_mail(). “Sent” means WordPress handed the message to the mail system, not that it arrived in an inbox. If mail fails, an SMTP plugin is usually the fix (a future iWorks.ie SMTP plugin is planned)."
+msgid "Sends a test message to the site admin email via wp_mail(). “Sent” means WordPress handed the message to the mail system, not that it arrived in an inbox. If mail fails, an SMTP plugin is usually the fix (a future Cokama SMTP plugin is planned)."
 msgstr ""
 
 #: src/Checks/Database/AutoloadSizeCheck.php:28
@@ -359,32 +359,32 @@ msgstr ""
 msgid "Move backups outside the public folder (or off the server), then delete the public copy after you confirm the safe copy works. Take care: this plugin never deletes files."
 msgstr ""
 
-#: src/Checks/Disk/DeadWeightWebRootCheck.php:80
+#: src/Checks/Disk/DeadWeightWebRootCheck.php:84
 msgid "From a shallow scan of the web root"
 msgstr ""
 
-#: src/Checks/Disk/DeadWeightWebRootCheck.php:89
+#: src/Checks/Disk/DeadWeightWebRootCheck.php:93
 msgid "No obvious backup or SQL dumps were found in a shallow scan of the web root. Run a full Disk scan for a deeper look."
 msgstr ""
 
-#: src/Checks/Disk/DeadWeightWebRootCheck.php:92
+#: src/Checks/Disk/DeadWeightWebRootCheck.php:96
 msgid "No action needed unless a full disk scan finds more."
 msgstr ""
 
 #. translators: %d: file/folder count
-#: src/Checks/Disk/DeadWeightWebRootCheck.php:118
+#: src/Checks/Disk/DeadWeightWebRootCheck.php:122
 #, php-format
 msgid "%d backup file or folder was found under the web root."
 msgid_plural "%d backup files or folders were found under the web root."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Checks/Disk/DeadWeightWebRootCheck.php:131
+#: src/Checks/Disk/DeadWeightWebRootCheck.php:135
 msgid "Possible backup files in the web root"
 msgstr ""
 
 #. translators: %d: file/folder count
-#: src/Checks/Disk/DeadWeightWebRootCheck.php:134
+#: src/Checks/Disk/DeadWeightWebRootCheck.php:138
 #, php-format
 msgid "%d possible backup file or folder was found under the web root."
 msgid_plural "%d possible backup files or folders were found under the web root."
@@ -753,7 +753,7 @@ msgid "Read-only health check: server, WordPress, database, disk space and dead 
 msgstr ""
 
 #: src/Plugin.php:94
-msgid "Rather someone fixed these for you? iWorks can look after your site on a yearly plan →"
+msgid "Rather someone fixed these for you? iWorks Ireland can look after your site on a yearly plan →"
 msgstr ""
 
 #: src/Plugin.php:149
@@ -769,13 +769,13 @@ msgid "unlimited"
 msgstr ""
 
 #. translators: %s: size
-#: src/Support/DiskSummary.php:123
+#: src/Support/DiskSummary.php:122
 #, php-format
 msgid "You could free about %s by removing these (after a backup and with your developer). This plugin never deletes files."
 msgstr ""
 
 #. translators: 1: file count, 2: size
-#: src/Support/DiskSummary.php:131
+#: src/Support/DiskSummary.php:130
 #, php-format
 msgid "and %1$s more files, %2$s"
 msgstr ""

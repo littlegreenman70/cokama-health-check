@@ -2,16 +2,16 @@
 /**
  * PHP EOL classification tests.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Tests\Unit;
+namespace Cokama\HealthCheck\Tests\Unit;
 
-use IWorksIE\HealthCheck\Support\PhpEol;
+use Cokama\HealthCheck\Support\PhpEol;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \IWorksIE\HealthCheck\Support\PhpEol
+ * @covers \Cokama\HealthCheck\Support\PhpEol
  */
 final class PhpEolTest extends TestCase {
 

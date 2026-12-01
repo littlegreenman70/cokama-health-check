@@ -2,18 +2,18 @@
 /**
  * Report redaction must never leak secrets.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Tests\Unit;
+namespace Cokama\HealthCheck\Tests\Unit;
 
 use Brain\Monkey;
 use Brain\Monkey\Functions;
-use IWorksIE\HealthCheck\Support\ReportBuilder;
+use Cokama\HealthCheck\Support\ReportBuilder;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \IWorksIE\HealthCheck\Support\ReportBuilder
+ * @covers \Cokama\HealthCheck\Support\ReportBuilder
  */
 final class ReportRedactionTest extends TestCase {
 

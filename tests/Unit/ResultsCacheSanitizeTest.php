@@ -2,18 +2,18 @@
 /**
  * ResultsCache sanitises actions to admin URLs.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Tests\Unit;
+namespace Cokama\HealthCheck\Tests\Unit;
 
 use Brain\Monkey;
 use Brain\Monkey\Functions;
-use IWorksIE\HealthCheck\Support\ResultsCache;
+use Cokama\HealthCheck\Support\ResultsCache;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \IWorksIE\HealthCheck\Support\ResultsCache
+ * @covers \Cokama\HealthCheck\Support\ResultsCache
  */
 final class ResultsCacheSanitizeTest extends TestCase {
 

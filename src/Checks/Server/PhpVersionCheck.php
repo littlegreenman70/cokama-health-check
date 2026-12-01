@@ -2,14 +2,14 @@
 /**
  * PHP version and EOL check.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Checks\Server;
+namespace Cokama\HealthCheck\Checks\Server;
 
-use IWorksIE\HealthCheck\Support\PhpEol;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Check;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Result;
+use Cokama\HealthCheck\Support\PhpEol;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Check;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Result;
 
 /**
  * PHP version status.
@@ -23,7 +23,7 @@ final class PhpVersionCheck implements Check {
 
 	/** @return string */
 	public function label() {
-		return __( 'PHP version', 'iworksie-health-check' );
+		return __( 'PHP version', 'cokama-health-check' );
 	}
 
 	/** @return string */
@@ -36,15 +36,15 @@ final class PhpVersionCheck implements Check {
 		$version = PHP_VERSION;
 		$status  = PhpEol::classify( $version );
 		$branch  = PhpEol::branch_key( $version );
-		$why     = __( 'PHP is the language WordPress runs on. Unsupported versions stop receiving security fixes.', 'iworksie-health-check' );
-		$fix     = __( 'Ask your host to move this site to a currently supported PHP version (8.2 or newer is a good target). Take a backup first.', 'iworksie-health-check' );
+		$why     = __( 'PHP is the language WordPress runs on. Unsupported versions stop receiving security fixes.', 'cokama-health-check' );
+		$fix     = __( 'Ask your host to move this site to a currently supported PHP version (8.2 or newer is a good target). Take a backup first.', 'cokama-health-check' );
 
 		if ( 'critical' === $status ) {
 			return Result::critical(
 				$this->label(),
 				sprintf(
 					/* translators: %s: PHP version */
-					__( 'PHP %s is below the supported range or past end of life.', 'iworksie-health-check' ),
+					__( 'PHP %s is below the supported range or past end of life.', 'cokama-health-check' ),
 					$version
 				),
 				array(
@@ -62,7 +62,7 @@ final class PhpVersionCheck implements Check {
 				$this->label(),
 				sprintf(
 					/* translators: %s: PHP version */
-					__( 'PHP %s is in security-only support. Plan an upgrade.', 'iworksie-health-check' ),
+					__( 'PHP %s is in security-only support. Plan an upgrade.', 'cokama-health-check' ),
 					$version
 				),
 				array(
@@ -79,12 +79,12 @@ final class PhpVersionCheck implements Check {
 			$this->label(),
 			sprintf(
 				/* translators: %s: PHP version */
-				__( 'PHP %s is actively supported.', 'iworksie-health-check' ),
+				__( 'PHP %s is actively supported.', 'cokama-health-check' ),
 				$version
 			),
 			array(
 				'why'  => $why,
-				'fix'  => __( 'No action needed right now. Keep an eye on PHP release calendars once a year.', 'iworksie-health-check' ),
+				'fix'  => __( 'No action needed right now. Keep an eye on PHP release calendars once a year.', 'cokama-health-check' ),
 				'data' => array(
 					'version' => $version,
 					'branch'  => $branch,

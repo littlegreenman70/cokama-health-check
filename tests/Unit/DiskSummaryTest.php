@@ -2,18 +2,20 @@
 /**
  * DiskSummary against a core 1.0.1 finished-result fixture.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Tests\Unit;
+namespace Cokama\HealthCheck\Tests\Unit;
 
 use Brain\Monkey;
 use Brain\Monkey\Functions;
-use IWorksIE\HealthCheck\Support\DiskSummary;
+use Cokama\HealthCheck\Support\DiskSummary;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \IWorksIE\HealthCheck\Support\DiskSummary
+ * @covers \Cokama\HealthCheck\Support\DiskSummary
+ * @runTestsInSeparateProcesses
+ * @preserveGlobalState disabled
  */
 final class DiskSummaryTest extends TestCase {
 
@@ -32,12 +34,24 @@ final class DiskSummaryTest extends TestCase {
 		if ( ! defined( 'WP_CONTENT_DIR' ) ) {
 			define( 'WP_CONTENT_DIR', '/var/www/site/wp-content' );
 		}
+		if ( ! defined( 'WP_PLUGIN_DIR' ) ) {
+			define( 'WP_PLUGIN_DIR', '/var/www/site/wp-content/plugins' );
+		}
+		if ( ! defined( 'WPMU_PLUGIN_DIR' ) ) {
+			define( 'WPMU_PLUGIN_DIR', '/var/www/site/wp-content/mu-plugins' );
+		}
 
 		Functions\when( 'wp_normalize_path' )->alias(
 			static function ( $path ) {
 				return str_replace( '\\', '/', (string) $path );
 			}
 		);
+		Functions\when( 'wp_upload_dir' )->justReturn(
+			array(
+				'basedir' => '/var/www/site/wp-content/uploads',
+			)
+		);
+		Functions\when( 'get_theme_root' )->justReturn( '/var/www/site/wp-content/themes' );
 		Functions\when( 'apply_filters' )->returnArg( 2 );
 		Functions\when( '__' )->returnArg( 1 );
 		Functions\when( 'number_format_i18n' )->alias(

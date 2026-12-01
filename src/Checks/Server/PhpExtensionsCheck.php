@@ -2,13 +2,13 @@
 /**
  * Required / recommended PHP extensions.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Checks\Server;
+namespace Cokama\HealthCheck\Checks\Server;
 
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Check;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Result;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Check;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Result;
 
 /**
  * Extension presence.
@@ -22,7 +22,7 @@ final class PhpExtensionsCheck implements Check {
 
 	/** @return string */
 	public function label() {
-		return __( 'PHP extensions', 'iworksie-health-check' );
+		return __( 'PHP extensions', 'cokama-health-check' );
 	}
 
 	/** @return string */
@@ -52,8 +52,8 @@ final class PhpExtensionsCheck implements Check {
 			$missing_rec[] = 'imagick/gd';
 		}
 
-		$why  = __( 'Extensions unlock features WordPress and plugins expect: HTTPS requests, zip installs, image processing, and international text.', 'iworksie-health-check' );
-		$fix  = __( 'Ask your host to enable the missing PHP extensions listed here, then reload this page.', 'iworksie-health-check' );
+		$why  = __( 'Extensions unlock features WordPress and plugins expect: HTTPS requests, zip installs, image processing, and international text.', 'cokama-health-check' );
+		$fix  = __( 'Ask your host to enable the missing PHP extensions listed here, then reload this page.', 'cokama-health-check' );
 		$data = array(
 			'missing_required'    => $missing_req,
 			'missing_recommended' => $missing_rec,
@@ -64,7 +64,7 @@ final class PhpExtensionsCheck implements Check {
 				$this->label(),
 				sprintf(
 					/* translators: %s: comma-separated extension list */
-					__( 'Required extensions missing: %s.', 'iworksie-health-check' ),
+					__( 'Required extensions missing: %s.', 'cokama-health-check' ),
 					implode( ', ', $missing_req )
 				),
 				array(
@@ -79,7 +79,7 @@ final class PhpExtensionsCheck implements Check {
 				$this->label(),
 				sprintf(
 					/* translators: %s: comma-separated extension list */
-					__( 'Recommended extensions missing: %s.', 'iworksie-health-check' ),
+					__( 'Recommended extensions missing: %s.', 'cokama-health-check' ),
 					implode( ', ', $missing_rec )
 				),
 				array(
@@ -91,10 +91,10 @@ final class PhpExtensionsCheck implements Check {
 		}
 		return Result::good(
 			$this->label(),
-			__( 'All required and recommended PHP extensions are loaded.', 'iworksie-health-check' ),
+			__( 'All required and recommended PHP extensions are loaded.', 'cokama-health-check' ),
 			array(
 				'why'  => $why,
-				'fix'  => __( 'No action needed.', 'iworksie-health-check' ),
+				'fix'  => __( 'No action needed.', 'cokama-health-check' ),
 				'data' => $data,
 			)
 		);

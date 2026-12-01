@@ -2,16 +2,16 @@
 /**
  * Autoload threshold classification.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Tests\Unit;
+namespace Cokama\HealthCheck\Tests\Unit;
 
-use IWorksIE\HealthCheck\Support\Thresholds;
+use Cokama\HealthCheck\Support\Thresholds;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \IWorksIE\HealthCheck\Support\Thresholds
+ * @covers \Cokama\HealthCheck\Support\Thresholds
  */
 final class AutoloadClassificationTest extends TestCase {
 

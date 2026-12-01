@@ -2,14 +2,14 @@
 /**
  * Database size and top tables.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Checks\Database;
+namespace Cokama\HealthCheck\Checks\Database;
 
-use IWorksIE\HealthCheck\Support\Bytes;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Check;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Result;
+use Cokama\HealthCheck\Support\Bytes;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Check;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Result;
 
 /**
  * Total DB size from information_schema.
@@ -23,7 +23,7 @@ final class DatabaseSizeCheck implements Check {
 
 	/** @return string */
 	public function label() {
-		return __( 'Database size', 'iworksie-health-check' );
+		return __( 'Database size', 'cokama-health-check' );
 	}
 
 	/** @return string */
@@ -35,13 +35,13 @@ final class DatabaseSizeCheck implements Check {
 	public function run() {
 		global $wpdb;
 		$db_name = defined( 'DB_NAME' ) ? DB_NAME : '';
-		$why     = __( 'A large database slows backups and clones. Knowing the heaviest tables helps you decide what to clean (revisions, logs, old data).', 'iworksie-health-check' );
-		$fix     = __( 'Review the largest tables with your developer. Safe clean-ups often include old post revisions and expired transients. Always take a backup first. This plugin never deletes data.', 'iworksie-health-check' );
+		$why     = __( 'A large database slows backups and clones. Knowing the heaviest tables helps you decide what to clean (revisions, logs, old data).', 'cokama-health-check' );
+		$fix     = __( 'Review the largest tables with your developer. Safe clean-ups often include old post revisions and expired transients. Always take a backup first. This plugin never deletes data.', 'cokama-health-check' );
 
 		if ( '' === $db_name ) {
 			return Result::info(
 				$this->label(),
-				__( 'Could not determine the database name.', 'iworksie-health-check' ),
+				__( 'Could not determine the database name.', 'cokama-health-check' ),
 				array(
 					'why' => $why,
 					'fix' => $fix,
@@ -84,7 +84,7 @@ final class DatabaseSizeCheck implements Check {
 
 		$desc = sprintf(
 			/* translators: %s: formatted size */
-			__( 'Total database size is about %s. Top tables are listed in the report data.', 'iworksie-health-check' ),
+			__( 'Total database size is about %s. Top tables are listed in the report data.', 'cokama-health-check' ),
 			Bytes::format( $total )
 		);
 
