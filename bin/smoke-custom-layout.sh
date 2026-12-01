@@ -166,7 +166,7 @@ ls -l /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bi
 apache2ctl restart >/dev/null 2>&1 || apachectl restart >/dev/null 2>&1 || true
 EOS
 echo "   core VERSION: $(wp eval 'echo Cokama\HealthCheck\Vendor\Cokama\Core\Core::VERSION;')"
-echo "   seed sizes: $(wp eval 'echo implode(" ", array_map("filesize", array("/var/www/uploads/2026/cokama-seed.bin","/var/www/plugins/cokama-seed/seed.bin","/var/www/content/themes/cokama-seed/seed.bin")));')"
+echo "   seed sizes: $(wp eval 'foreach (array("/var/www/uploads/2026/cokama-seed.bin","/var/www/plugins/cokama-seed/seed.bin","/var/www/content/themes/cokama-seed/seed.bin") as $f) { echo $f, "=", @filesize($f), " "; }')"
 echo "   outermost roots: $(wp eval 'echo implode(" ", Cokama\HealthCheck\Vendor\Cokama\Core\Filesystem\SizeScanner::outermost_allowed_roots());')"
 
 IP="$(docker inspect -f "{{(index .NetworkSettings.Networks \"$NET\").IPAddress}}" "$WP")"
@@ -223,6 +223,20 @@ else
 	fail "admin screen (HTTP $code)"
 fi
 echo "   apache layout: $(docker exec "$WP" sh -c 'cat /tmp/cokama-layout-check.txt 2>/dev/null || echo missing' | tr '\n' ' | ')"
+docker exec "$WP" bash -s <<'EOS'
+set -euo pipefail
+rm -rf /var/www/html/wp-content
+mkdir -p /var/www/uploads/2026 /var/www/plugins/cokama-seed /var/www/content/themes/cokama-seed
+chmod 0777 /var/www/content /var/www/plugins /var/www/uploads /var/www/uploads/2026 /var/www/plugins/cokama-seed /var/www/content/themes /var/www/content/themes/cokama-seed
+chown -R www-data:www-data /var/www/content /var/www/plugins /var/www/uploads
+php -r 'file_put_contents("/var/www/uploads/2026/cokama-seed.bin", str_repeat("U", 2097152)); file_put_contents("/var/www/plugins/cokama-seed/seed.bin", str_repeat("P", 2097152)); file_put_contents("/var/www/content/themes/cokama-seed/seed.bin", str_repeat("T", 2097152));'
+chown www-data:www-data /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bin /var/www/content/themes/cokama-seed/seed.bin
+chmod 0666 /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bin /var/www/content/themes/cokama-seed/seed.bin
+ls -ld /var/www/content /var/www/plugins /var/www/uploads
+ls -l /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bin /var/www/content/themes/cokama-seed/seed.bin
+EOS
+echo "   www-data ls: $(docker exec -u www-data "$WP" ls -l /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bin /var/www/content/themes/cokama-seed/seed.bin | tr '\n' ' | ')"
+echo "   www-data stat: $(wp eval 'foreach (array("/var/www/uploads","/var/www/content","/var/www/plugins","/var/www/uploads/2026/cokama-seed.bin","/var/www/plugins/cokama-seed/seed.bin","/var/www/content/themes/cokama-seed/seed.bin") as $p) { echo $p, " dir=", is_dir($p)?"1":"0", " file=", is_file($p)?"1":"0", " read=", is_readable($p)?"1":"0", " size=", (is_file($p)?(int)filesize($p):-1), " perms=", (file_exists($p)?substr(sprintf("%o",fileperms($p)),-4):"-"), "; "; }')"
 
 python3 - "$WORK/page.html" "$WORK/nonces.txt" <<'PY'
 import re, sys
