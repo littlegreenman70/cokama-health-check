@@ -1,10 +1,10 @@
-=== iWorks.ie Health Check ===
+=== Cokama Health Check ===
 Contributors: littlegreenman
 Tags: health check, site health, diagnostics, disk space, performance
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.2
+Stable tag: 1.2.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Read-only site health checks with plain-English fixes, disk/dead-weight finder a
 
 == Description ==
 
-iWorks.ie Health Check is the safe, read-only alternative to heavy troubleshooting plugins.
+Cokama Health Check is the safe, read-only alternative to heavy troubleshooting plugins.
 
 **Read-only: this plugin never changes your site's settings, content or files.** (It only stores its own check results, which are removed when you delete the plugin.) There is no troubleshooting mode, no file deletion, and no settings that alter behaviour.
 
@@ -33,13 +33,13 @@ Extra capabilities beyond core Site Health:
 
 Privacy: this plugin makes no external requests and collects no data. It only reads local WordPress, PHP and filesystem information.
 
-Need a custom plugin? iWorks builds them: https://www.iworks.ie
+Need a custom plugin? iWorks Ireland builds them: https://cokama.com/contact-us
 
 == Installation ==
 
-1. Upload the `iworksie-health-check` folder to `/wp-content/plugins/`, or install the zip via Plugins → Add New.
+1. Upload the `cokama-health-check` folder to `/wp-content/plugins/`, or install the zip via Plugins → Add New.
 2. Activate the plugin through the Plugins screen.
-3. Open **iWorks Tools → Health Check**.
+3. Open **Cokama Tools → Health Check**.
 
 == Frequently Asked Questions ==
 
@@ -69,6 +69,15 @@ No. It makes no external HTTP requests and collects no analytics.
 
 == Changelog ==
 
+= 1.2.20 =
+* Renamed to Cokama Health Check. Improved file path handling and output escaping.
+* Plugin links now point to cokama.com.
+
+= 1.2.19 =
+* Version set to 1.2.19 for wordpress.org submission.
+* Updated shared core to 1.2.19 for the refreshed footer actions.
+* Backup warning no longer flags WordPress's own upgrade folder; exports are Recommended, real dumps stay Critical.
+
 = 1.1.2 =
 * Backup warning no longer flags WordPress's own upgrade folder; exports are Recommended, real dumps stay Critical.
 
@@ -92,6 +101,12 @@ No. It makes no external HTTP requests and collects no analytics.
 
 == Upgrade Notice ==
 
+= 1.2.20 =
+Renamed to Cokama Health Check. Improved file path handling and output escaping. Plugin links now point to cokama.com.
+
+= 1.2.19 =
+Updated shared core footer actions and kept the backup false-positive fix.
+
 = 1.1.1 =
 Admin notices no longer break the header; clearer disk results; backup warning lists the files.
 
@@ -109,3 +124,5 @@ Updated shared core to 1.0.1 for a faster, lighter disk scan.
 
 = 1.0.0 =
 Initial release.
+
+Cokama plugins are made by iWorks Ireland: https://cokama.com/tools/

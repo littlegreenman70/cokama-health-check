@@ -2,19 +2,19 @@
 /**
  * Admin screens for Health Check tabs.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Admin;
+namespace Cokama\HealthCheck\Admin;
 
-use IWorksIE\HealthCheck\Support\Bytes;
-use IWorksIE\HealthCheck\Support\DiskSummary;
-use IWorksIE\HealthCheck\Support\ReportBuilder;
-use IWorksIE\HealthCheck\Support\ResultsCache;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Result;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Core;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Strings;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\UI;
+use Cokama\HealthCheck\Support\Bytes;
+use Cokama\HealthCheck\Support\DiskSummary;
+use Cokama\HealthCheck\Support\ReportBuilder;
+use Cokama\HealthCheck\Support\ResultsCache;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Result;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Core;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Strings;
+use Cokama\HealthCheck\Vendor\Cokama\Core\UI;
 
 /**
  * Renders Overview, Disk, Report, Tools tabs.
@@ -40,21 +40,21 @@ final class Screens {
 	 */
 	public function render() {
 		if ( ! current_user_can( (string) $this->core->config( 'capability' ) ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'iworksie-health-check' ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'cokama-health-check' ) );
 		}
 
 		$tabs = array(
-			'overview' => __( 'Overview', 'iworksie-health-check' ),
-			'disk'     => __( 'Disk & dead weight', 'iworksie-health-check' ),
-			'report'   => __( 'Report', 'iworksie-health-check' ),
-			'tools'    => __( 'Tools', 'iworksie-health-check' ),
+			'overview' => __( 'Overview', 'cokama-health-check' ),
+			'disk'     => __( 'Disk & dead weight', 'cokama-health-check' ),
+			'report'   => __( 'Report', 'cokama-health-check' ),
+			'tools'    => __( 'Tools', 'cokama-health-check' ),
 		);
 
 		$this->core->page()->render(
 			array(
 				'title'   => (string) $this->core->config( 'name' ),
 				'version' => (string) $this->core->config( 'version' ),
-				'tagline' => __( 'Read-only: never changes your site\'s settings, content or files.', 'iworksie-health-check' ),
+				'tagline' => __( 'Read-only: never changes your site\'s settings, content or files.', 'cokama-health-check' ),
 				'tabs'    => $tabs,
 			),
 			function ( $active ) {
@@ -113,29 +113,29 @@ final class Screens {
 			}
 		}
 
-		echo '<p class="iwiehc-last-checked">' . esc_html( ResultsCache::last_checked_label() ) . '</p>';
+		echo '<p class="cokama-hc-last-checked">' . esc_html( ResultsCache::last_checked_label() ) . '</p>';
 
 		if ( ! $has_results ) {
 			echo '<div class="iwt-empty" data-iwt-empty>';
 			echo '<div class="iwt-empty__icon" aria-hidden="true"><span class="dashicons dashicons-heart"></span></div>';
 			echo '<h2 class="iwt-empty__title">' . esc_html( Strings::get( 'empty_title' ) ) . '</h2>';
 			echo '<p class="iwt-empty__body">' . esc_html( Strings::get( 'empty_body' ) ) . '</p>';
-			echo '<p class="iwt-empty__action"><button type="button" class="button button-primary button-hero" id="iwiehc-run-checks" data-iwiehc-run-checks="1">' . esc_html( Strings::get( 'run_first' ) ) . '</button></p>';
+			echo '<p class="iwt-empty__action"><button type="button" class="button button-primary button-hero" id="cokama-hc-run-checks" data-cokama-hc-run-checks="1">' . esc_html( Strings::get( 'run_first' ) ) . '</button></p>';
 			echo '</div>';
 			echo '<div class="iwt-summary-wrap" data-iwt-summary-wrap hidden>';
 			echo '<div class="iwt-summary" data-iwt-summary role="status"></div>';
 			echo '</div>';
-			echo '<div data-iwt-results aria-live="polite" aria-label="' . esc_attr__( 'Health check results', 'iworksie-health-check' ) . '"></div>';
+			echo '<div data-iwt-results aria-live="polite" aria-label="' . esc_attr__( 'Health check results', 'cokama-health-check' ) . '"></div>';
 			return;
 		}
 
 		echo '<div class="iwt-toolbar">';
-		echo '<button type="button" class="button button-primary" id="iwiehc-run-checks" data-iwiehc-run-checks="1">' . esc_html( Strings::get( 'run_checks' ) ) . '</button>';
+		echo '<button type="button" class="button button-primary" id="cokama-hc-run-checks" data-cokama-hc-run-checks="1">' . esc_html( Strings::get( 'run_checks' ) ) . '</button>';
 		echo '</div>';
 		echo '<div class="iwt-summary-wrap" data-iwt-summary-wrap>';
-		echo UI::summary_bar( $good, $rec, $crit, $info ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo wp_kses( UI::summary_bar( $good, $rec, $crit, $info ), UI::allowed_html() );
 		echo '</div>';
-		echo '<div data-iwt-results aria-live="polite" aria-label="' . esc_attr__( 'Health check results', 'iworksie-health-check' ) . '">';
+		echo '<div data-iwt-results aria-live="polite" aria-label="' . esc_attr__( 'Health check results', 'cokama-health-check' ) . '">';
 		foreach ( array( 'critical', 'recommended', 'info', 'good' ) as $status ) {
 			if ( empty( $grouped[ $status ] ) ) {
 				continue;
@@ -145,11 +145,11 @@ final class Screens {
 			if ( 'good' === $status ) {
 				echo '<button type="button" class="iwt-group__toggle" aria-expanded="false" data-iwt-group-toggle>' . esc_html( Strings::get( 'passed_checks', array( 'count' => (string) $count ) ) ) . '</button>';
 			} else {
-				echo UI::group_heading( $status, $count ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo wp_kses( UI::group_heading( $status, $count ), UI::allowed_html() );
 			}
 			echo '<div class="iwt-group__results">';
 			foreach ( $grouped[ $status ] as $result ) {
-				echo UI::result_card( $result, 'critical' === $status ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo wp_kses( UI::result_card( $result, 'critical' === $status ), UI::allowed_html() );
 			}
 			echo '</div></section>';
 		}
@@ -164,15 +164,15 @@ final class Screens {
 		$state = $this->core->jobs()->load_state( 'size_scanner' );
 		$mode  = self::disk_toolbar_mode( $state, is_array( $disk ) );
 
-		echo '<p>' . esc_html__( 'Scan disk usage and look for dead weight such as old backups, caches, and development folders. This plugin never deletes anything.', 'iworksie-health-check' ) . '</p>';
-		echo '<div class="iwt-toolbar" data-iwiehc-disk-toolbar data-mode="' . esc_attr( $mode ) . '">';
-		$start_label = ( 'finished' === $mode ) ? Strings::get( 'scan_again' ) : __( 'Scan disk', 'iworksie-health-check' );
-		echo '<button type="button" class="button button-primary" data-iwt-job-start data-job="size_scanner" data-progress="iwiehc-disk" data-iwiehc-disk-finish="1"' . ( 'running' === $mode ? ' hidden' : '' ) . '>' . esc_html( $start_label ) . '</button>';
-		echo '<button type="button" class="button" data-iwt-job-resume data-job="size_scanner" data-progress="iwiehc-disk" data-iwiehc-disk-finish="1"' . ( 'resume' === $mode ? '' : ' hidden' ) . '>' . esc_html( Strings::get( 'resume' ) ) . '</button>';
+		echo '<p>' . esc_html__( 'Scan disk usage and look for dead weight such as old backups, caches, and development folders. This plugin never deletes anything.', 'cokama-health-check' ) . '</p>';
+		echo '<div class="iwt-toolbar" data-cokama-hc-disk-toolbar data-mode="' . esc_attr( $mode ) . '">';
+		$start_label = ( 'finished' === $mode ) ? Strings::get( 'scan_again' ) : __( 'Scan disk', 'cokama-health-check' );
+		echo '<button type="button" class="button button-primary" data-iwt-job-start data-job="size_scanner" data-progress="cokama-hc-disk" data-cokama-hc-disk-finish="1"' . ( 'running' === $mode ? ' hidden' : '' ) . '>' . esc_html( $start_label ) . '</button>';
+		echo '<button type="button" class="button" data-iwt-job-resume data-job="size_scanner" data-progress="cokama-hc-disk" data-cokama-hc-disk-finish="1"' . ( 'resume' === $mode ? '' : ' hidden' ) . '>' . esc_html( Strings::get( 'resume' ) ) . '</button>';
 		echo '<button type="button" class="button" data-iwt-job-cancel' . ( 'running' === $mode ? '' : ' hidden' ) . '>' . esc_html( Strings::get( 'cancel' ) ) . '</button>';
 		echo '</div>';
 
-		$progress_html = UI::progress( 'iwiehc-disk' );
+		$progress_html = UI::progress( 'cokama-hc-disk' );
 		if ( 'finished' === $mode && is_array( $disk ) ) {
 			$ago = isset( $disk['time'] ) ? human_time_diff( (int) $disk['time'], time() ) : '';
 			$msg = '' !== $ago
@@ -187,8 +187,8 @@ final class Screens {
 		} elseif ( 'idle' === $mode || 'resume' === $mode ) {
 			$progress_html = str_replace( 'class="iwt-progress"', 'class="iwt-progress is-idle"', $progress_html );
 		}
-		echo $progress_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- UI::progress escapes; message escaped above.
-		echo '<div id="iwiehc-disk-results" class="iwiehc-disk-results" aria-live="polite">';
+		echo wp_kses( $progress_html, UI::allowed_html() );
+		echo '<div id="cokama-hc-disk-results" class="cokama-hc-disk-results" aria-live="polite">';
 		if ( is_array( $disk ) ) {
 			$this->echo_disk_results( $disk );
 		}
@@ -239,21 +239,21 @@ final class Screens {
 		$could_free = isset( $disk['dead_bytes'] ) ? (int) $disk['dead_bytes'] : 0;
 
 		echo '<div class="iwt-stat-tiles">';
-		echo '<div class="iwt-stat-tile"><p class="iwt-stat-tile__label">' . esc_html__( 'Total size', 'iworksie-health-check' ) . '</p>';
+		echo '<div class="iwt-stat-tile"><p class="iwt-stat-tile__label">' . esc_html__( 'Total size', 'cokama-health-check' ) . '</p>';
 		echo '<p class="iwt-stat-tile__value">' . esc_html( Bytes::format( $total ) ) . '</p></div>';
-		echo '<div class="iwt-stat-tile"><p class="iwt-stat-tile__label">' . esc_html__( 'wp-content', 'iworksie-health-check' ) . '</p>';
+		echo '<div class="iwt-stat-tile"><p class="iwt-stat-tile__label">' . esc_html__( 'wp-content', 'cokama-health-check' ) . '</p>';
 		echo '<p class="iwt-stat-tile__value">' . esc_html( Bytes::format( $wp_content > 0 ? $wp_content : $total ) ) . '</p></div>';
-		echo '<div class="iwt-stat-tile"><p class="iwt-stat-tile__label">' . esc_html__( 'Could free', 'iworksie-health-check' ) . '</p>';
+		echo '<div class="iwt-stat-tile"><p class="iwt-stat-tile__label">' . esc_html__( 'Could free', 'cokama-health-check' ) . '</p>';
 		echo '<p class="iwt-stat-tile__value">' . esc_html( Bytes::format( $could_free ) ) . '</p></div>';
 		echo '</div>';
 
 		$seg_keys   = array( 'uploads', 'plugins', 'themes', 'other', 'outside' );
 		$seg_labels = array(
-			'uploads' => __( 'Uploads', 'iworksie-health-check' ),
-			'plugins' => __( 'Plugins', 'iworksie-health-check' ),
-			'themes'  => __( 'Themes', 'iworksie-health-check' ),
-			'other'   => __( 'Other wp-content', 'iworksie-health-check' ),
-			'outside' => __( 'Outside wp-content', 'iworksie-health-check' ),
+			'uploads' => __( 'Uploads', 'cokama-health-check' ),
+			'plugins' => __( 'Plugins', 'cokama-health-check' ),
+			'themes'  => __( 'Themes', 'cokama-health-check' ),
+			'other'   => __( 'Other wp-content', 'cokama-health-check' ),
+			'outside' => __( 'Outside wp-content', 'cokama-health-check' ),
 		);
 		if ( ! empty( $breakdown ) ) {
 			$basis = $total > 0 ? $total : 0;
@@ -263,7 +263,7 @@ final class Screens {
 				}
 			}
 			$basis = max( 1, $basis );
-			echo '<div class="iwt-bar-chart" aria-label="' . esc_attr__( 'Site size breakdown', 'iworksie-health-check' ) . '">';
+			echo '<div class="iwt-bar-chart" aria-label="' . esc_attr__( 'Site size breakdown', 'cokama-health-check' ) . '">';
 			echo '<div class="iwt-bar-chart__track">';
 			foreach ( $seg_keys as $key ) {
 				$bytes = isset( $breakdown[ $key ] ) ? (int) $breakdown[ $key ] : 0;
@@ -296,23 +296,23 @@ final class Screens {
 					'size' => Bytes::format( isset( $folder['bytes'] ) ? (int) $folder['bytes'] : 0 ),
 				);
 			}
-			echo '<h3>' . esc_html__( 'Top folders', 'iworksie-health-check' ) . '</h3>';
+			echo '<h3>' . esc_html__( 'Top folders', 'cokama-health-check' ) . '</h3>';
 			$folders_table = UI::table(
 				array(
-					'path' => __( 'Path', 'iworksie-health-check' ),
-					'size' => __( 'Size', 'iworksie-health-check' ),
+					'path' => __( 'Path', 'cokama-health-check' ),
+					'size' => __( 'Size', 'cokama-health-check' ),
 				),
 				$rows
 			);
-			echo $folders_table; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- UI::table escapes.
+			echo wp_kses( $folders_table, UI::allowed_html() );
 		}
 		if ( ! empty( $disk['dead_items'] ) && is_array( $disk['dead_items'] ) ) {
-			echo '<h3>' . esc_html__( 'Dead weight', 'iworksie-health-check' ) . '</h3>';
+			echo '<h3>' . esc_html__( 'Dead weight', 'cokama-health-check' ) . '</h3>';
 			$freeable = DiskSummary::freeable_message( $disk );
 			if ( '' !== $freeable ) {
 				echo '<p>' . esc_html( $freeable ) . '</p>';
 			}
-			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Warning: take a backup and check with your developer before deleting anything.', 'iworksie-health-check' ) . '</p></div>';
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Warning: take a backup and check with your developer before deleting anything.', 'cokama-health-check' ) . '</p></div>';
 			$rows = array();
 			foreach ( $disk['dead_items'] as $item ) {
 				$full   = isset( $item['path'] ) ? (string) $item['path'] : '';
@@ -327,17 +327,17 @@ final class Screens {
 			}
 			$dead_table = UI::table(
 				array(
-					'path'   => __( 'Path', 'iworksie-health-check' ),
-					'size'   => __( 'Size', 'iworksie-health-check' ),
-					'reason' => __( 'Why', 'iworksie-health-check' ),
+					'path'   => __( 'Path', 'cokama-health-check' ),
+					'size'   => __( 'Size', 'cokama-health-check' ),
+					'reason' => __( 'Why', 'cokama-health-check' ),
 				),
 				$rows
 			);
-			echo $dead_table; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- UI::table escapes.
+			echo wp_kses( $dead_table, UI::allowed_html() );
 		}
 		if ( ! empty( $disk['web_root_risks'] ) && is_array( $disk['web_root_risks'] ) ) {
-			echo '<div class="notice notice-error inline"><p>' . esc_html__( 'Critical: backup files or folders were found under the web root. Anyone who guesses the name can download them.', 'iworksie-health-check' ) . '</p>';
-			echo '<ul class="iwiehc-web-root-risks">';
+			echo '<div class="notice notice-error inline"><p>' . esc_html__( 'Critical: backup files or folders were found under the web root. Anyone who guesses the name can download them.', 'cokama-health-check' ) . '</p>';
+			echo '<ul class="cokama-hc-web-root-risks">';
 			$shown = 0;
 			foreach ( $disk['web_root_risks'] as $risk ) {
 				if ( $shown >= 10 ) {
@@ -357,7 +357,7 @@ final class Screens {
 				if ( '' === $full ) {
 					continue;
 				}
-				$kind = $is_dir ? __( 'folder', 'iworksie-health-check' ) : __( 'file', 'iworksie-health-check' );
+				$kind = $is_dir ? __( 'folder', 'cokama-health-check' ) : __( 'file', 'cokama-health-check' );
 				$rel  = DiskSummary::relative_path( $full );
 				echo '<li title="' . esc_attr( $full ) . '">' . esc_html( $kind . ': ' . $rel . ' (' . Bytes::format( $bytes ) . ')' ) . '</li>';
 				++$shown;
@@ -368,7 +368,7 @@ final class Screens {
 				echo '<p>' . esc_html(
 					sprintf(
 						/* translators: %d: additional count */
-						__( 'and %d more', 'iworksie-health-check' ),
+						__( 'and %d more', 'cokama-health-check' ),
 						$more
 					)
 				) . '</p>';
@@ -377,10 +377,10 @@ final class Screens {
 				$when = function_exists( 'wp_date' )
 					? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $disk['time'] )
 					: gmdate( 'Y-m-d H:i', (int) $disk['time'] );
-				echo '<p class="iwiehc-scan-source">' . esc_html(
+				echo '<p class="cokama-hc-scan-source">' . esc_html(
 					sprintf(
 						/* translators: %s: date */
-						__( 'From the disk scan on %s', 'iworksie-health-check' ),
+						__( 'From the disk scan on %s', 'cokama-health-check' ),
 						$when
 					)
 				) . '</p>';
@@ -399,24 +399,24 @@ final class Screens {
 		$markdown = ReportBuilder::build( $results, $disk );
 		$url      = $this->core->report()->store_for_download( $markdown );
 
-		echo '<div class="notice notice-info inline"><p>' . esc_html__( 'This report lists plugin names and versions. It does not include passwords, salts, API keys, or full email addresses (only the admin email domain).', 'iworksie-health-check' ) . '</p></div>';
+		echo '<div class="notice notice-info inline"><p>' . esc_html__( 'This report lists plugin names and versions. It does not include passwords, salts, API keys, or full email addresses (only the admin email domain).', 'cokama-health-check' ) . '</p></div>';
 		echo '<div class="iwt-report-actions iwt-toolbar">';
-		echo '<button type="button" class="button button-primary" data-iwt-copy="iwiehc-report-source">' . esc_html( Strings::get( 'copy_report' ) ) . '</button>';
-		echo '<a class="button" href="' . esc_url( $url ) . '" data-iwt-download-report download="iworksie-health-check-report.md">' . esc_html( Strings::get( 'download_report' ) ) . '</a>';
+		echo '<button type="button" class="button button-primary" data-iwt-copy="cokama-hc-report-source">' . esc_html( Strings::get( 'copy_report' ) ) . '</button>';
+		echo '<a class="button" href="' . esc_url( $url ) . '" data-iwt-download-report download="cokama-health-check-report.md">' . esc_html( Strings::get( 'download_report' ) ) . '</a>';
 		echo '</div>';
-		echo '<pre id="iwiehc-report-source" class="iwt-report-box iwiehc-report">' . esc_html( $markdown ) . '</pre>';
+		echo '<pre id="cokama-hc-report-source" class="iwt-report-box cokama-hc-report">' . esc_html( $markdown ) . '</pre>';
 	}
 
 	/**
 	 * @return void
 	 */
 	private function render_tools() {
-		$nonce = wp_create_nonce( 'iwiehc_test_email' );
-		echo '<div class="iwt-card iwiehc-tools-card">';
-		echo '<h2>' . esc_html__( 'Send test email', 'iworksie-health-check' ) . '</h2>';
-		echo '<p>' . esc_html__( 'Sends a test message to the site admin email via wp_mail(). “Sent” means WordPress handed the message to the mail system, not that it arrived in an inbox. If mail fails, an SMTP plugin is usually the fix (a future iWorks.ie SMTP plugin is planned).', 'iworksie-health-check' ) . '</p>';
-		echo '<p><button type="button" class="button button-primary" id="iwiehc-send-test-email" data-nonce="' . esc_attr( $nonce ) . '">' . esc_html__( 'Send test email', 'iworksie-health-check' ) . '</button></p>';
-		echo '<div id="iwiehc-test-email-result" class="iwiehc-test-email-result" aria-live="polite"></div>';
+		$nonce = wp_create_nonce( 'cokama_hc_test_email' );
+		echo '<div class="iwt-card cokama-hc-tools-card">';
+		echo '<h2>' . esc_html__( 'Send test email', 'cokama-health-check' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Sends a test message to the site admin email via wp_mail(). “Sent” means WordPress handed the message to the mail system, not that it arrived in an inbox. If mail fails, an SMTP plugin is usually the fix (a future Cokama SMTP plugin is planned).', 'cokama-health-check' ) . '</p>';
+		echo '<p><button type="button" class="button button-primary" id="cokama-hc-send-test-email" data-nonce="' . esc_attr( $nonce ) . '">' . esc_html__( 'Send test email', 'cokama-health-check' ) . '</button></p>';
+		echo '<div id="cokama-hc-test-email-result" class="cokama-hc-test-email-result" aria-live="polite"></div>';
 		echo '</div>';
 	}
 }

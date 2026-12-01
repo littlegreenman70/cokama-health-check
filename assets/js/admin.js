@@ -1,5 +1,5 @@
 /**
- * iWorks.ie Health Check admin helpers.
+ * Cokama Health Check admin helpers.
  */
 (function () {
 	'use strict';
@@ -16,7 +16,7 @@
 			}
 		});
 		var url =
-			(window.iwiehcAdmin && window.iwiehcAdmin.ajaxUrl) ||
+			(window.cokama_hcAdmin && window.cokama_hcAdmin.ajaxUrl) ||
 			(window.iwtCore && window.iwtCore.ajaxUrl) ||
 			'';
 		return window.fetch(url, {
@@ -49,7 +49,7 @@
 		}
 		var strings = cfg.strings || {};
 		var list = document.querySelector('[data-iwt-results]');
-		var button = document.querySelector('[data-iwiehc-run-checks]');
+		var button = document.querySelector('[data-cokama-hc-run-checks]');
 		var empty = document.querySelector('[data-iwt-empty]');
 		var summaryWrap = document.querySelector('[data-iwt-summary-wrap]');
 		if (!list) {
@@ -113,11 +113,11 @@
 				button.disabled = false;
 				button.textContent = button.getAttribute('data-label') || 'Run checks';
 			}
-			post('iwiehc_cache_results', {
+			post('cokama_hc_cache_results', {
 				nonce: cfg.checksNonce
 			}).then(function (json) {
 				if (json && json.success && json.data && json.data.last_checked) {
-					var el = document.querySelector('.iwiehc-last-checked');
+					var el = document.querySelector('.cokama-hc-last-checked');
 					if (el) {
 						el.textContent = json.data.last_checked;
 					}
@@ -127,7 +127,7 @@
 	}
 
 	function setDiskToolbarMode(mode) {
-		var toolbar = document.querySelector('[data-iwiehc-disk-toolbar]');
+		var toolbar = document.querySelector('[data-cokama-hc-disk-toolbar]');
 		if (!toolbar) {
 			return;
 		}
@@ -175,7 +175,7 @@
 			}
 			if (now >= 100 || /complete|done/i.test(text)) {
 				window.clearInterval(timer);
-				post('iwiehc_save_disk_summary', {
+				post('cokama_hc_save_disk_summary', {
 					nonce: cfg.jobsNonce
 				}).then(function (json) {
 					if (json && json.success) {
@@ -187,17 +187,17 @@
 	}
 
 	function testEmail() {
-		var btn = document.getElementById('iwiehc-send-test-email');
-		var out = document.getElementById('iwiehc-test-email-result');
+		var btn = document.getElementById('cokama-hc-send-test-email');
+		var out = document.getElementById('cokama-hc-test-email-result');
 		if (!btn || !out) {
 			return;
 		}
 		btn.addEventListener('click', function () {
 			btn.disabled = true;
 			out.textContent =
-				(window.iwiehcAdmin && window.iwiehcAdmin.strings && window.iwiehcAdmin.strings.emailSending) ||
+				(window.cokama_hcAdmin && window.cokama_hcAdmin.strings && window.cokama_hcAdmin.strings.emailSending) ||
 				'Sending…';
-			post('iwiehc_test_email', {
+			post('cokama_hc_test_email', {
 				nonce: btn.getAttribute('data-nonce') || ''
 			})
 				.then(function (json) {
@@ -205,7 +205,7 @@
 					var msg =
 						json && json.data && json.data.message ? json.data.message : 'Unexpected response.';
 					out.className =
-						'iwiehc-test-email-result notice ' +
+						'cokama-hc-test-email-result notice ' +
 						(json && json.success ? 'notice-success' : 'notice-error') +
 						' inline';
 					out.innerHTML = '<p></p>';
@@ -213,28 +213,28 @@
 				})
 				.catch(function () {
 					btn.disabled = false;
-					out.className = 'iwiehc-test-email-result notice notice-error inline';
+					out.className = 'cokama-hc-test-email-result notice notice-error inline';
 					out.innerHTML = '<p>Request failed.</p>';
 				});
 		});
 	}
 
 	document.addEventListener('DOMContentLoaded', function () {
-		var runBtn = document.querySelector('[data-iwiehc-run-checks]');
+		var runBtn = document.querySelector('[data-cokama-hc-run-checks]');
 		if (runBtn) {
 			runBtn.setAttribute('data-label', runBtn.textContent);
 			runBtn.addEventListener('click', runAllChecks);
 		}
-		var startBtn = document.querySelector('[data-iwt-job-start][data-iwiehc-disk-finish]');
-		var resumeBtn = document.querySelector('[data-iwt-job-resume][data-iwiehc-disk-finish]');
+		var startBtn = document.querySelector('[data-iwt-job-start][data-cokama-hc-disk-finish]');
+		var resumeBtn = document.querySelector('[data-iwt-job-resume][data-cokama-hc-disk-finish]');
 		if (startBtn) {
 			startBtn.addEventListener('click', function () {
-				watchDiskJob(startBtn.getAttribute('data-progress') || 'iwiehc-disk');
+				watchDiskJob(startBtn.getAttribute('data-progress') || 'cokama-hc-disk');
 			});
 		}
 		if (resumeBtn) {
 			resumeBtn.addEventListener('click', function () {
-				watchDiskJob(resumeBtn.getAttribute('data-progress') || 'iwiehc-disk');
+				watchDiskJob(resumeBtn.getAttribute('data-progress') || 'cokama-hc-disk');
 			});
 		}
 		testEmail();

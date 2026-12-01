@@ -2,18 +2,18 @@
 /**
  * Test-email failure copy strips a trailing full stop from the detail.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Tests\Unit;
+namespace Cokama\HealthCheck\Tests\Unit;
 
 use Brain\Monkey;
 use Brain\Monkey\Functions;
-use IWorksIE\HealthCheck\Admin\Ajax;
+use Cokama\HealthCheck\Admin\Ajax;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \IWorksIE\HealthCheck\Admin\Ajax::format_test_email_failure
+ * @covers \Cokama\HealthCheck\Admin\Ajax::format_test_email_failure
  */
 final class TestEmailFailureMessageTest extends TestCase {
 

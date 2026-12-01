@@ -1,6 +1,6 @@
-# iWorks.ie Health Check
+# Cokama Health Check
 
-Free, read-only WordPress health check plugin for [wordpress.org](https://wordpress.org/plugins/iworksie-health-check/). Built on [`iworks-tools-core`](https://github.com/littlegreenman70/iworks-tools-core).
+Free, read-only WordPress health check plugin for [wordpress.org](https://wordpress.org/plugins/cokama-health-check/). Built on [`cokama-tools-core`](https://github.com/littlegreenman70/cokama-tools-core).
 
 ## Requirements
 
@@ -12,17 +12,17 @@ Free, read-only WordPress health check plugin for [wordpress.org](https://wordpr
 
 ```bash
 composer install
-ln -sfn "$(pwd)" /opt/homebrew/var/www/www.iworks.new/wp-content/plugins/iworksie-health-check
-wp plugin activate iworksie-health-check --path=/opt/homebrew/var/www/www.iworks.new
+ln -sfn "$(pwd)" /opt/homebrew/var/www/www.iworks.new/wp-content/plugins/cokama-health-check
+wp plugin activate cokama-health-check --path=/opt/homebrew/var/www/www.iworks.new
 ```
 
-Core is resolved from the local path `../iworks-tools-core` in development and from the public GitHub VCS repo `littlegreenman70/iworks-tools-core` in CI.
+Core is resolved from the local path `../cokama-tools-core` in development and from the public GitHub VCS repo `littlegreenman70/cokama-tools-core` in CI.
 
 ```bash
 composer lint
 composer analyse
 composer test:unit
-bin/install-wp-tests.sh iworks_tests_hc root '' 127.0.0.1 latest
+bin/install-wp-tests.sh cokama_tests_hc root '' 127.0.0.1 latest
 composer test:integration
 composer build
 ```
@@ -30,8 +30,8 @@ composer build
 ## WP-CLI
 
 ```bash
-wp iworksie-health run
-wp iworksie-health run --format=json
+wp cokama-health run
+wp cokama-health run --format=json
 ```
 
 ## License

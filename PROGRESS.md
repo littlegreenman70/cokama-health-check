@@ -1,4 +1,4 @@
-# Progress — iWorks.ie Health Check
+# Progress — Cokama Health Check
 
 | Step | Status | Notes |
 |------|--------|-------|
@@ -36,3 +36,28 @@
 - Screens adapted: empty state, accordion results, disk stat tiles + bar chart, monospace report, tools card.
 - Tagline matches readme: "Read-only: never changes your site's settings, content or files."
 - Playwright e2e in `tests/e2e/` with WP-CLI auth cookies; real screenshots in `.wordpress-org/` and `~/Downloads/iworks-health-check-screens/`.
+
+## v1.2.19 notes (2026-11-29 Europe/Dublin)
+
+- Requires tools-core 1.2.19 for the refreshed shared footer actions.
+- Release version aligned to 1.2.19 across header, constant, Stable tag and changelog.
+
+## 1.2.19 footer
+
+- Pass site_page_url + service_line into shared core footer.
+
+## 1.2.19 phpcs (2026-11-30 Europe/Dublin)
+
+- PHP 8.3 quality: aligned Core::boot array arrows after site_page_url was added.
+
+## v1.2.20 Cokama rename (2026-12-01 Europe/Dublin)
+
+- Renamed to Cokama Health Check (`cokama-health-check`, `COKAMA_HC_`, `cokama_hc_`).
+- Disk helpers use `WP_CONTENT_DIR`, `wp_upload_dir()`, `WP_PLUGIN_DIR`, `WPMU_PLUGIN_DIR`, `get_theme_root()`.
+- Admin HTML echoed through `wp_kses()` with `UI::allowed_html()`.
+- Custom-layout unit test for dirs outside the default content layout.
+- Shared core 1.3.0 (`cokama/tools-core`).
+
+## 2026-12-01 (Prompt 15 follow-up)
+
+- Require tagged `cokama/tools-core` ^1.3 so CI can resolve the renamed core on GitHub main.

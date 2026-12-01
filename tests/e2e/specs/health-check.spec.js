@@ -12,18 +12,18 @@ const {
 	WP_PATH,
 } = require('../helpers/wp-auth');
 
-const HC_URL = '/wp-admin/admin.php?page=iworksie-health-check';
-const OVERVIEW_URL = '/wp-admin/admin.php?page=iworks-tools';
+const HC_URL = '/wp-admin/admin.php?page=cokama-health-check';
+const OVERVIEW_URL = '/wp-admin/admin.php?page=cokama-tools';
 const SITE_HEALTH_URL = '/wp-admin/site-health.php';
 
-const FIXTURE = path.join(WP_PATH, 'wp-content/uploads/iwiehc-e2e-fixture');
+const FIXTURE = path.join(WP_PATH, 'wp-content/uploads/cokama-hc-e2e-fixture');
 const MU_DIR = path.join(WP_PATH, 'wp-content/mu-plugins');
-const BUDGET_MU = path.join(MU_DIR, 'iwiehc-e2e-budget.php');
-const NOTICE_MU = path.join(MU_DIR, 'iwiehc-e2e-notice.php');
+const BUDGET_MU = path.join(MU_DIR, 'cokama-hc-e2e-budget.php');
+const NOTICE_MU = path.join(MU_DIR, 'cokama-hc-e2e-notice.php');
 
 const EXAMPLE_PLUGINS = [
-	'iworksie-example-one/iworksie-example-one.php',
-	'iworksie-example-two/iworksie-example-two.php',
+	'cokama-example-one/cokama-example-one.php',
+	'cokama-example-two/cokama-example-two.php',
 ];
 
 async function injectScreenshotCss(page) {
@@ -72,8 +72,8 @@ function writeBudgetMu() {
 	fs.writeFileSync(
 		BUDGET_MU,
 		`<?php
-add_filter( 'iworks_tools_size_scanner_max_per_step', static function () { return 1; } );
-add_filter( 'iworks_tools_job_time_budget', static function () { return 0.05; } );
+add_filter( 'cokama_tools_size_scanner_max_per_step', static function () { return 1; } );
+add_filter( 'cokama_tools_job_time_budget', static function () { return 0.05; } );
 `
 	);
 }
@@ -84,7 +84,7 @@ function writeNoticeMu() {
 		NOTICE_MU,
 		`<?php
 add_action( 'admin_notices', static function () {
-	echo '<div class="notice notice-warning is-dismissible iwiehc-e2e-dummy-notice"><p>iwiehc e2e dummy notice</p></div>';
+	echo '<div class="notice notice-warning is-dismissible cokama-hc-e2e-dummy-notice"><p>cokama_hc e2e dummy notice</p></div>';
 } );
 `
 	);
@@ -92,12 +92,12 @@ add_action( 'admin_notices', static function () {
 
 function clearDiskOptions() {
 	try {
-		wp(['option', 'delete', 'iwiehc_job_size_scanner']);
+		wp(['option', 'delete', 'cokama_hc_job_size_scanner']);
 	} catch (e) {
 		/* missing is fine */
 	}
 	try {
-		wp(['option', 'delete', 'iwiehc_disk_scan']);
+		wp(['option', 'delete', 'cokama_hc_disk_scan']);
 	} catch (e) {
 		/* missing is fine */
 	}
@@ -118,7 +118,7 @@ async function patchJobStartRoot(page, root) {
 	}, root);
 }
 
-test.describe('iWorks.ie Health Check e2e', () => {
+test.describe('Cokama Health Check e2e', () => {
 	test.beforeEach(async ({ context }) => {
 		const cookies = createAuthCookies('localadmin');
 		await context.addCookies(cookies);
@@ -130,7 +130,7 @@ test.describe('iWorks.ie Health Check e2e', () => {
 		page.on('console', (msg) => {
 			if (msg.type() === 'error') {
 				const text = msg.text();
-				if (/iwt-core|iwiehc|admin\.js/.test(text)) {
+				if (/iwt-core|cokama_hc|admin\.js/.test(text)) {
 					consoleErrors.push(text);
 				}
 			}
@@ -140,15 +140,15 @@ test.describe('iWorks.ie Health Check e2e', () => {
 		writeNoticeMu();
 
 		try {
-			wp(['option', 'delete', 'iwiehc_results']);
+			wp(['option', 'delete', 'cokama_hc_results']);
 			clearDiskOptions();
 
 			// --- Notice placement on Overview + Health Check ---
 			await page.goto(OVERVIEW_URL);
-			const overviewNotice = page.locator('.iwiehc-e2e-dummy-notice');
+			const overviewNotice = page.locator('.cokama-hc-e2e-dummy-notice');
 			await expect(overviewNotice).toBeVisible();
 			await expect(
-				page.locator('.iwt-page__header-band .iwiehc-e2e-dummy-notice')
+				page.locator('.iwt-page__header-band .cokama-hc-e2e-dummy-notice')
 			).toHaveCount(0);
 			await expect(page.locator('.iwt-page__title-row .iwt-pill')).toBeVisible();
 			const titleRow = page.locator('.iwt-page__title-row');
@@ -156,16 +156,16 @@ test.describe('iWorks.ie Health Check e2e', () => {
 			await expect(titleRow.locator('.iwt-pill')).toBeVisible();
 
 			await page.goto(HC_URL + '&tab=overview');
-			await expect(page.locator('.iwiehc-e2e-dummy-notice')).toBeVisible();
+			await expect(page.locator('.cokama-hc-e2e-dummy-notice')).toBeVisible();
 			await expect(
-				page.locator('.iwt-page__header-band .iwiehc-e2e-dummy-notice')
+				page.locator('.iwt-page__header-band .cokama-hc-e2e-dummy-notice')
 			).toHaveCount(0);
 			await expect(page.locator('.iwt-page__title-row .iwt-pill')).toBeVisible();
 
 			const css = page.locator('link[href*="iwt-core.css"]');
 			const jsCore = page.locator('script[src*="iwt-core.js"]');
 			const jsAdmin = page.locator(
-				'script[src*="iworksie-health-check"][src*="admin.js"]'
+				'script[src*="cokama-health-check"][src*="admin.js"]'
 			);
 			await expect(css.first()).toBeAttached();
 			await expect(jsCore.first()).toBeAttached();
@@ -184,7 +184,7 @@ test.describe('iWorks.ie Health Check e2e', () => {
 
 			await expect(page.locator('[data-iwt-empty]')).toBeVisible();
 
-			await page.locator('[data-iwiehc-run-checks]').click();
+			await page.locator('[data-cokama-hc-run-checks]').click();
 			await expect(page.locator('[data-iwt-results] .iwt-result').first()).toBeVisible({
 				timeout: 120000,
 			});
@@ -223,7 +223,7 @@ test.describe('iWorks.ie Health Check e2e', () => {
 						async () => {
 							const now = await page
 								.locator(
-									'[data-iwt-progress="iwiehc-disk"] [role="progressbar"]'
+									'[data-iwt-progress="cokama-hc-disk"] [role="progressbar"]'
 								)
 								.getAttribute('aria-valuenow');
 							return Number(now || '0');
@@ -241,9 +241,9 @@ test.describe('iWorks.ie Health Check e2e', () => {
 				await expect(page.locator('[data-iwt-job-resume]')).toBeVisible();
 				await page.locator('[data-iwt-job-resume]').click();
 				await expect(
-					page.locator('#iwiehc-disk-results .iwt-stat-tile').first()
+					page.locator('#cokama-hc-disk-results .iwt-stat-tile').first()
 				).toBeVisible({ timeout: 180000 });
-				await expect(page.locator('#iwiehc-disk-results')).toContainText(
+				await expect(page.locator('#cokama-hc-disk-results')).toContainText(
 					/Dead weight|Top folders|Total size/i
 				);
 				await expect(page.locator('[data-iwt-job-start]')).toContainText(/Scan again/i);
@@ -267,17 +267,17 @@ test.describe('iWorks.ie Health Check e2e', () => {
 
 			await page.goto(HC_URL + '&tab=disk');
 			await page.locator('[data-iwt-job-start]').click();
-			await expect(page.locator('#iwiehc-disk-results .iwt-stat-tile').first()).toBeVisible({
+			await expect(page.locator('#cokama-hc-disk-results .iwt-stat-tile').first()).toBeVisible({
 				timeout: 600000,
 			});
-			const diskText = await page.locator('#iwiehc-disk-results').innerText();
+			const diskText = await page.locator('#cokama-hc-disk-results').innerText();
 			expect(diskText).not.toMatch(/\/opt\/homebrew\/var\/www/);
 			expect(diskText).toMatch(/wp-content|Total size/i);
 			// Real site is far larger than the 40 B fixture.
 			expect(diskText).not.toMatch(/Total size\s*40\s*B/i);
 
 			await page.goto(HC_URL + '&tab=overview');
-			await page.locator('[data-iwiehc-run-checks]').click();
+			await page.locator('[data-cokama-hc-run-checks]').click();
 			await expect(page.locator('[data-iwt-results] .iwt-result').first()).toBeVisible({
 				timeout: 180000,
 			});
@@ -293,7 +293,7 @@ test.describe('iWorks.ie Health Check e2e', () => {
 			await saveShot(page, 'screenshot-2');
 
 			await page.goto(HC_URL + '&tab=report');
-			const report = page.locator('#iwiehc-report-source');
+			const report = page.locator('#cokama-hc-report-source');
 			await expect(report).toBeVisible();
 			const reportText = await report.innerText();
 			expect(reportText).not.toMatch(/DB_PASSWORD/);
@@ -301,14 +301,14 @@ test.describe('iWorks.ie Health Check e2e', () => {
 			await injectScreenshotCss(page);
 			await saveShot(page, 'screenshot-3');
 
-			await page.locator('[data-iwt-copy="iwiehc-report-source"]').click();
+			await page.locator('[data-iwt-copy="cokama-hc-report-source"]').click();
 			const clipboard = await page.evaluate(() => navigator.clipboard.readText());
 			expect(clipboard.length).toBeGreaterThan(20);
 
 			const [download] = await Promise.all([
 				page.waitForEvent('download'),
 				page
-					.locator('a[href*="iwiehc"], a.button', { hasText: /download/i })
+					.locator('a[href*="cokama_hc"], a.button', { hasText: /download/i })
 					.first()
 					.click(),
 			]);
@@ -319,20 +319,20 @@ test.describe('iWorks.ie Health Check e2e', () => {
 			expect(dlBody).not.toMatch(/AUTH_KEY/);
 
 			await page.goto(HC_URL + '&tab=tools');
-			await page.locator('#iwiehc-send-test-email').click();
-			await expect(page.locator('#iwiehc-test-email-result')).not.toHaveText(/Sending/i, {
+			await page.locator('#cokama-hc-send-test-email').click();
+			await expect(page.locator('#cokama-hc-test-email-result')).not.toHaveText(/Sending/i, {
 				timeout: 30000,
 			});
-			const emailMsg = await page.locator('#iwiehc-test-email-result').innerText();
+			const emailMsg = await page.locator('#cokama-hc-test-email-result').innerText();
 			expect(emailMsg).not.toMatch(/\.\./);
 			expect(emailMsg.length).toBeGreaterThan(5);
 			await injectScreenshotCss(page);
 			await saveShot(page, 'screenshot-4');
 
 			await page.goto(SITE_HEALTH_URL);
-			await expect(page.locator('body')).toContainText(/iWorks\.ie Health Check/i);
+			await expect(page.locator('body')).toContainText(/Cokama Health Check/i);
 			const badge = page.locator('.health-check-accordion .badge', {
-				hasText: 'iWorks.ie Health Check',
+				hasText: 'Cokama Health Check',
 			});
 			await expect(badge.first()).toBeVisible({ timeout: 60000 });
 			await injectScreenshotCss(page);

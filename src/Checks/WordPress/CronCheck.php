@@ -2,14 +2,14 @@
 /**
  * WP-Cron health.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Checks\WordPress;
+namespace Cokama\HealthCheck\Checks\WordPress;
 
-use IWorksIE\HealthCheck\Support\Thresholds;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Check;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Result;
+use Cokama\HealthCheck\Support\Thresholds;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Check;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Result;
 
 /**
  * Overdue cron events and DISABLE_WP_CRON.
@@ -23,7 +23,7 @@ final class CronCheck implements Check {
 
 	/** @return string */
 	public function label() {
-		return __( 'Scheduled events (WP-Cron)', 'iworksie-health-check' );
+		return __( 'Scheduled events (WP-Cron)', 'cokama-health-check' );
 	}
 
 	/** @return string */
@@ -61,8 +61,8 @@ final class CronCheck implements Check {
 
 		$rec  = (int) Thresholds::get( 'cron_overdue_recommended', HOUR_IN_SECONDS );
 		$crit = (int) Thresholds::get( 'cron_overdue_critical', DAY_IN_SECONDS );
-		$why  = __( 'Scheduled events send emails, clear caches, publish scheduled posts, and run backups. When cron stalls, those jobs pile up.', 'iworksie-health-check' );
-		$fix  = __( 'If DISABLE_WP_CRON is true, make sure a real server cron hits wp-cron.php every few minutes. Otherwise visit the site occasionally or ask your host to enable a system cron. Plugins such as WP Crontrol can show stuck events.', 'iworksie-health-check' );
+		$why  = __( 'Scheduled events send emails, clear caches, publish scheduled posts, and run backups. When cron stalls, those jobs pile up.', 'cokama-health-check' );
+		$fix  = __( 'If DISABLE_WP_CRON is true, make sure a real server cron hits wp-cron.php every few minutes. Otherwise visit the site occasionally or ask your host to enable a system cron. Plugins such as WP Crontrol can show stuck events.', 'cokama-health-check' );
 		$data = array(
 			'disabled' => $disabled,
 			'total'    => $total,
@@ -73,16 +73,16 @@ final class CronCheck implements Check {
 		$parts   = array();
 		$parts[] = sprintf(
 			/* translators: %d: scheduled event count */
-			__( '%d scheduled events.', 'iworksie-health-check' ),
+			__( '%d scheduled events.', 'cokama-health-check' ),
 			$total
 		);
 		if ( $disabled ) {
-			$parts[] = __( 'DISABLE_WP_CRON is set (a real server cron is expected).', 'iworksie-health-check' );
+			$parts[] = __( 'DISABLE_WP_CRON is set (a real server cron is expected).', 'cokama-health-check' );
 		}
 		if ( count( $overdue ) > 0 ) {
 			$parts[] = sprintf(
 				/* translators: 1: overdue count, 2: human time */
-				__( '%1$d overdue (latest is %2$s late).', 'iworksie-health-check' ),
+				__( '%1$d overdue (latest is %2$s late).', 'cokama-health-check' ),
 				count( $overdue ),
 				human_time_diff( $now - $max_late, $now )
 			);
@@ -127,7 +127,7 @@ final class CronCheck implements Check {
 			$desc,
 			array(
 				'why'  => $why,
-				'fix'  => __( 'No action needed.', 'iworksie-health-check' ),
+				'fix'  => __( 'No action needed.', 'cokama-health-check' ),
 				'data' => $data,
 			)
 		);

@@ -2,16 +2,16 @@
 /**
  * Bytes parser tests.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Tests\Unit;
+namespace Cokama\HealthCheck\Tests\Unit;
 
-use IWorksIE\HealthCheck\Support\Bytes;
+use Cokama\HealthCheck\Support\Bytes;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \IWorksIE\HealthCheck\Support\Bytes
+ * @covers \Cokama\HealthCheck\Support\Bytes
  */
 final class BytesTest extends TestCase {
 

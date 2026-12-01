@@ -4,10 +4,10 @@
  *
  * Update this table each year when PHP.net publishes new support dates.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Support;
+namespace Cokama\HealthCheck\Support;
 
 /**
  * Classify the running PHP version against known support windows.

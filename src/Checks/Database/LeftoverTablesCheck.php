@@ -2,13 +2,13 @@
 /**
  * Heuristic leftover database tables.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Checks\Database;
+namespace Cokama\HealthCheck\Checks\Database;
 
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Check;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Result;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Check;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Result;
 
 /**
  * Tables that do not match core or installed plugin prefixes.
@@ -22,7 +22,7 @@ final class LeftoverTablesCheck implements Check {
 
 	/** @return string */
 	public function label() {
-		return __( 'Possible leftover tables', 'iworksie-health-check' );
+		return __( 'Possible leftover tables', 'cokama-health-check' );
 	}
 
 	/** @return string */
@@ -34,13 +34,13 @@ final class LeftoverTablesCheck implements Check {
 	public function run() {
 		global $wpdb;
 		$db_name = defined( 'DB_NAME' ) ? DB_NAME : '';
-		$why     = __( 'Uninstalled plugins sometimes leave tables behind. They waste space and confuse audits. This check is a guess only.', 'iworksie-health-check' );
-		$fix     = __( 'Compare the list with plugins you used to run. Only drop tables after a backup and with developer help. This plugin never deletes tables.', 'iworksie-health-check' );
+		$why     = __( 'Uninstalled plugins sometimes leave tables behind. They waste space and confuse audits. This check is a guess only.', 'cokama-health-check' );
+		$fix     = __( 'Compare the list with plugins you used to run. Only drop tables after a backup and with developer help. This plugin never deletes tables.', 'cokama-health-check' );
 
 		if ( '' === $db_name ) {
 			return Result::info(
 				$this->label(),
-				__( 'Could not scan tables.', 'iworksie-health-check' ),
+				__( 'Could not scan tables.', 'cokama-health-check' ),
 				array(
 					'why' => $why,
 					'fix' => $fix,
@@ -79,10 +79,10 @@ final class LeftoverTablesCheck implements Check {
 		if ( empty( $left ) ) {
 			return Result::info(
 				$this->label(),
-				__( 'No obvious leftover tables found by prefix heuristics.', 'iworksie-health-check' ),
+				__( 'No obvious leftover tables found by prefix heuristics.', 'cokama-health-check' ),
 				array(
 					'why'  => $why,
-					'fix'  => __( 'No action needed.', 'iworksie-health-check' ),
+					'fix'  => __( 'No action needed.', 'cokama-health-check' ),
 					'data' => $data,
 				)
 			);
@@ -91,7 +91,7 @@ final class LeftoverTablesCheck implements Check {
 			$this->label(),
 			sprintf(
 				/* translators: %d: table count */
-				_n( '%d table may not belong to core or an installed plugin.', '%d tables may not belong to core or an installed plugin.', count( $left ), 'iworksie-health-check' ),
+				_n( '%d table may not belong to core or an installed plugin.', '%d tables may not belong to core or an installed plugin.', count( $left ), 'cokama-health-check' ),
 				count( $left )
 			),
 			array(

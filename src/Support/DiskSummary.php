@@ -2,12 +2,12 @@
 /**
  * Summarise SizeScanner finish payload for UI and report.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Support;
+namespace Cokama\HealthCheck\Support;
 
-use IWorksIE\HealthCheck\Checks\Disk\DeadWeightWebRootCheck;
+use Cokama\HealthCheck\Checks\Disk\DeadWeightWebRootCheck;
 
 /**
  * Disk scan post-processing. Never deletes.
@@ -40,10 +40,9 @@ final class DiskSummary {
 		$overflow       = isset( $result['dead_files_overflow'] ) ? (int) $result['dead_files_overflow'] : 0;
 		$overflow_bytes = isset( $result['dead_files_overflow_bytes'] ) ? (int) $result['dead_files_overflow_bytes'] : 0;
 
-		$breakdown            = self::wp_content_breakdown_from_tree( $tree );
-		$breakdown['outside'] = max( 0, $total_bytes - ( isset( $breakdown['content'] ) ? (int) $breakdown['content'] : 0 ) );
-		$top                  = self::top_folders_from_tree( $tree, 20 );
-		$risks                = self::web_root_risks_from_lists( $dead, $top_files );
+		list( $breakdown, $total_bytes ) = self::wp_content_breakdown_from_tree( $tree, $total_bytes );
+		$top                             = self::top_folders_from_tree( $tree, 20 );
+		$risks                           = self::web_root_risks_from_lists( $dead, $top_files );
 
 		$dead_bytes = 0;
 		$dead_items = array();
@@ -120,7 +119,7 @@ final class DiskSummary {
 		}
 		$message = sprintf(
 			/* translators: %s: size */
-			__( 'You could free about %s by removing these (after a backup and with your developer). This plugin never deletes files.', 'iworksie-health-check' ),
+			__( 'You could free about %s by removing these (after a backup and with your developer). This plugin never deletes files.', 'cokama-health-check' ),
 			Bytes::format( $dead )
 		);
 		$overflow = isset( $summary['dead_overflow'] ) ? (int) $summary['dead_overflow'] : 0;
@@ -128,7 +127,7 @@ final class DiskSummary {
 		if ( $overflow > 0 ) {
 			$message .= ' ' . sprintf(
 				/* translators: 1: file count, 2: size */
-				__( 'and %1$s more files, %2$s', 'iworksie-health-check' ),
+				__( 'and %1$s more files, %2$s', 'cokama-health-check' ),
 				number_format_i18n( $overflow ),
 				Bytes::format( $obytes )
 			);
@@ -137,35 +136,156 @@ final class DiskSummary {
 	}
 
 	/**
-	 * @param array<string,mixed> $tree Tree.
-	 * @return array<string,int>
+	 * @param array<string,mixed> $tree        Tree.
+	 * @param int                 $total_bytes Scan total.
+	 * @return array{0:array<string,int>,1:int}
 	 */
-	private static function wp_content_breakdown_from_tree( array $tree ) {
-		$abs     = defined( 'ABSPATH' ) ? wp_normalize_path( ABSPATH ) : '';
-		$content = defined( 'WP_CONTENT_DIR' ) ? wp_normalize_path( WP_CONTENT_DIR ) : ( $abs . 'wp-content' );
-		$keys    = array(
-			'uploads' => wp_normalize_path( $content . '/uploads' ),
-			'plugins' => wp_normalize_path( $content . '/plugins' ),
-			'themes'  => wp_normalize_path( $content . '/themes' ),
-			'other'   => wp_normalize_path( $content ),
-		);
-		$out     = array(
-			'uploads' => 0,
-			'plugins' => 0,
-			'themes'  => 0,
-			'other'   => 0,
-			'content' => 0,
-			'outside' => 0,
-		);
-		foreach ( $keys as $key => $path ) {
-			$node = self::find_tree_node( $tree, $path );
-			if ( null !== $node ) {
-				$out[ $key ] = isset( $node['bytes'] ) ? (int) $node['bytes'] : 0;
+	private static function wp_content_breakdown_from_tree( array $tree, $total_bytes = 0 ) {
+		$content = defined( 'WP_CONTENT_DIR' ) ? wp_normalize_path( WP_CONTENT_DIR ) : '';
+		$uploads = '';
+		if ( function_exists( 'wp_upload_dir' ) ) {
+			$dir = wp_upload_dir();
+			if ( is_array( $dir ) && ! empty( $dir['basedir'] ) ) {
+				$uploads = wp_normalize_path( (string) $dir['basedir'] );
 			}
 		}
-		$out['content'] = $out['other'];
-		$out['other']   = max( 0, $out['content'] - $out['uploads'] - $out['plugins'] - $out['themes'] );
-		return $out;
+		$plugins = defined( 'WP_PLUGIN_DIR' ) ? wp_normalize_path( WP_PLUGIN_DIR ) : '';
+		$mu      = defined( 'WPMU_PLUGIN_DIR' ) ? wp_normalize_path( WPMU_PLUGIN_DIR ) : '';
+		$themes  = function_exists( 'get_theme_root' ) ? wp_normalize_path( get_theme_root() ) : '';
+
+		$out = array(
+			'uploads' => self::tree_bytes( $tree, $uploads ),
+			'plugins' => self::tree_bytes( $tree, $plugins ),
+			'themes'  => self::tree_bytes( $tree, $themes ),
+			'other'   => 0,
+			'content' => self::tree_bytes( $tree, $content ),
+			'outside' => 0,
+		);
+		if ( '' !== $mu && ( '' === $plugins || ! self::path_is_under( $mu, $plugins ) ) ) {
+			$out['plugins'] += self::tree_bytes( $tree, $mu );
+		}
+
+		$added = 0;
+		foreach ( array(
+			'uploads' => $uploads,
+			'plugins' => $plugins,
+			'themes'  => $themes,
+			'content' => $content,
+		) as $key => $path ) {
+			$disk = self::measure_dir_bytes( $path );
+			if ( $disk > $out[ $key ] ) {
+				$added      += $disk - $out[ $key ];
+				$out[ $key ] = $disk;
+			}
+		}
+		if ( '' !== $mu && ( '' === $plugins || ! self::path_is_under( $mu, $plugins ) ) ) {
+			$mu_disk = self::measure_dir_bytes( $mu );
+			$mu_tree = self::tree_bytes( $tree, $mu );
+			if ( $mu_disk > $mu_tree ) {
+				$out['plugins'] += $mu_disk - $mu_tree;
+				$added          += $mu_disk - $mu_tree;
+			}
+		}
+		$total_bytes = (int) $total_bytes + $added;
+
+		$inside_content = 0;
+		if ( '' !== $content ) {
+			if ( '' !== $uploads && self::path_is_under( $uploads, $content ) ) {
+				$inside_content += $out['uploads'];
+			}
+			if ( '' !== $plugins && self::path_is_under( $plugins, $content ) ) {
+				$inside_content += $out['plugins'];
+			}
+			if ( '' !== $themes && self::path_is_under( $themes, $content ) ) {
+				$inside_content += $out['themes'];
+			}
+		}
+		$out['other'] = max( 0, $out['content'] - $inside_content );
+
+		$accounted = $out['content'];
+		if ( '' === $content || ! self::path_is_under( $uploads, $content ) ) {
+			$accounted += $out['uploads'];
+		}
+		if ( '' === $content || ! self::path_is_under( $plugins, $content ) ) {
+			$accounted += $out['plugins'];
+		}
+		if ( '' === $content || ! self::path_is_under( $themes, $content ) ) {
+			$accounted += $out['themes'];
+		}
+		$out['outside'] = max( 0, $total_bytes - $accounted );
+		return array( $out, $total_bytes );
+	}
+
+	/**
+	 * Sum file sizes under $path. Skips symlinks. Caps time and file count.
+	 *
+	 * @param string $path Directory.
+	 * @return int
+	 */
+	private static function measure_dir_bytes( $path ) {
+		$path = rtrim( wp_normalize_path( (string) $path ), '/' );
+		if ( '' === $path || ! is_dir( $path ) || ! is_readable( $path ) ) {
+			return 0;
+		}
+		$deadline = microtime( true ) + 3.0;
+		$max_n    = 20000;
+		$bytes    = 0;
+		$n        = 0;
+		try {
+			$iterator = new \RecursiveIteratorIterator(
+				new \RecursiveDirectoryIterator(
+					$path,
+					\FilesystemIterator::SKIP_DOTS | \FilesystemIterator::CURRENT_AS_FILEINFO
+				),
+				\RecursiveIteratorIterator::SELF_FIRST
+			);
+			foreach ( $iterator as $info ) {
+				if ( microtime( true ) > $deadline || $n >= $max_n ) {
+					break;
+				}
+				++$n;
+				if ( $info->isLink() ) {
+					continue;
+				}
+				if ( $info->isFile() ) {
+					$bytes += (int) $info->getSize();
+				}
+			}
+		} catch ( \Exception $e ) {
+			return $bytes;
+		}
+		return $bytes;
+	}
+
+	/**
+	 * Bytes for a tree node at $path, or 0.
+	 *
+	 * @param array<string,mixed> $tree Tree.
+	 * @param string              $path Absolute path.
+	 * @return int
+	 */
+	private static function tree_bytes( array $tree, $path ) {
+		if ( '' === (string) $path ) {
+			return 0;
+		}
+		$node = self::find_tree_node( $tree, $path );
+		return ( null !== $node && isset( $node['bytes'] ) ) ? (int) $node['bytes'] : 0;
+	}
+
+	/**
+	 * Whether $path is $root or a descendant of $root.
+	 *
+	 * @param string $path Path.
+	 * @param string $root Root.
+	 * @return bool
+	 */
+	private static function path_is_under( $path, $root ) {
+		$path = rtrim( wp_normalize_path( (string) $path ), '/' );
+		$root = rtrim( wp_normalize_path( (string) $root ), '/' );
+		if ( '' === $path || '' === $root ) {
+			return false;
+		}
+		return $path === $root || 0 === strpos( $path . '/', $root . '/' );
 	}
 
 	/**
@@ -174,8 +294,8 @@ final class DiskSummary {
 	 * @return array<string,mixed>|null
 	 */
 	private static function find_tree_node( array $tree, $path ) {
-		$path      = wp_normalize_path( $path );
-		$node_path = isset( $tree['path'] ) ? wp_normalize_path( (string) $tree['path'] ) : '';
+		$path      = rtrim( wp_normalize_path( $path ), '/' );
+		$node_path = isset( $tree['path'] ) ? rtrim( wp_normalize_path( (string) $tree['path'] ), '/' ) : '';
 		if ( $node_path === $path ) {
 			return $tree;
 		}

@@ -5,7 +5,7 @@
  * Assumes a full `composer install` (with dev) has already produced vendor-prefixed/
  * via Strauss. This script refreshes Strauss, builds the pot, then copies a clean tree.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
 $root = dirname( __DIR__ );
@@ -26,11 +26,20 @@ if ( 0 !== $code ) {
 	exit( $code );
 }
 
-$pot_cmd = 'wp i18n make-pot . languages/iworksie-health-check.pot --domain=iworksie-health-check --include=iworksie-health-check.php,uninstall.php,src,vendor-prefixed --exclude=vendor,build,tests,bin,.github,.wordpress-org 2>/dev/null';
+$pot_cmd = 'wp i18n make-pot . languages/cokama-health-check.pot --domain=cokama-health-check --include=cokama-health-check.php,uninstall.php,src,vendor-prefixed --exclude=vendor,build,tests,bin,.github,.wordpress-org 2>/dev/null';
 passthru( $pot_cmd, $pot_code );
 if ( 0 !== $pot_code ) {
 	fwrite( STDERR, "Warning: wp i18n make-pot failed (code {$pot_code}); continuing build.\n" );
 }
+
+foreach ( glob( $root . '/languages/*.pot' ) as $pot_file ) {
+	$contents = file_get_contents( $pot_file );
+	if ( false !== $contents ) {
+		$contents = str_replace( 'plugin/iworksie-', 'plugin/cokama-', $contents );
+		file_put_contents( $pot_file, $contents );
+	}
+}
+
 
 $distignore = array();
 $ignore_file = $root . '/.distignore';
@@ -45,8 +54,8 @@ if ( is_readable( $ignore_file ) ) {
 	}
 }
 
-$build_dir = $root . '/build/iworksie-health-check';
-$zip_path  = $root . '/build/iworksie-health-check.zip';
+$build_dir = $root . '/build/cokama-health-check';
+$zip_path  = $root . '/build/cokama-health-check.zip';
 
 if ( is_dir( $root . '/build' ) ) {
 	passthru( 'rm -rf ' . escapeshellarg( $root . '/build' ) );
@@ -96,7 +105,7 @@ foreach ( $zip_it as $file ) {
 		continue;
 	}
 	$path    = $file->getRealPath();
-	$rel_zip = 'iworksie-health-check/' . substr( $path, strlen( $build_dir ) + 1 );
+	$rel_zip = 'cokama-health-check/' . substr( $path, strlen( $build_dir ) + 1 );
 	$zip->addFile( $path, $rel_zip );
 }
 $zip->close();

@@ -2,36 +2,36 @@
 /**
  * Plugin bootstrap.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck;
+namespace Cokama\HealthCheck;
 
-use IWorksIE\HealthCheck\Admin\Ajax;
-use IWorksIE\HealthCheck\Admin\Screens;
-use IWorksIE\HealthCheck\Checks\Database\AutoloadSizeCheck;
-use IWorksIE\HealthCheck\Checks\Database\DatabaseSizeCheck;
-use IWorksIE\HealthCheck\Checks\Database\LeftoverTablesCheck;
-use IWorksIE\HealthCheck\Checks\Database\RevisionsTransientsCheck;
-use IWorksIE\HealthCheck\Checks\Disk\DeadWeightWebRootCheck;
-use IWorksIE\HealthCheck\Checks\Disk\DiskFreeCheck;
-use IWorksIE\HealthCheck\Checks\Server\HttpsCheck;
-use IWorksIE\HealthCheck\Checks\Server\MemoryLimitCheck;
-use IWorksIE\HealthCheck\Checks\Server\PhpExtensionsCheck;
-use IWorksIE\HealthCheck\Checks\Server\PhpLimitsCheck;
-use IWorksIE\HealthCheck\Checks\Server\PhpVersionCheck;
-use IWorksIE\HealthCheck\Checks\Server\ServerSoftwareCheck;
-use IWorksIE\HealthCheck\Checks\WordPress\CronCheck;
-use IWorksIE\HealthCheck\Checks\WordPress\DebugDisplayCheck;
-use IWorksIE\HealthCheck\Checks\WordPress\FileEditorCheck;
-use IWorksIE\HealthCheck\Checks\WordPress\InactivePluginsThemesCheck;
-use IWorksIE\HealthCheck\Checks\WordPress\ObjectCacheCheck;
-use IWorksIE\HealthCheck\Checks\WordPress\RestApiCheck;
-use IWorksIE\HealthCheck\Checks\WordPress\UpdatesCheck;
-use IWorksIE\HealthCheck\Cli\Command;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\SiteHealthBridge;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Core;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Filesystem\SizeScanner;
+use Cokama\HealthCheck\Admin\Ajax;
+use Cokama\HealthCheck\Admin\Screens;
+use Cokama\HealthCheck\Checks\Database\AutoloadSizeCheck;
+use Cokama\HealthCheck\Checks\Database\DatabaseSizeCheck;
+use Cokama\HealthCheck\Checks\Database\LeftoverTablesCheck;
+use Cokama\HealthCheck\Checks\Database\RevisionsTransientsCheck;
+use Cokama\HealthCheck\Checks\Disk\DeadWeightWebRootCheck;
+use Cokama\HealthCheck\Checks\Disk\DiskFreeCheck;
+use Cokama\HealthCheck\Checks\Server\HttpsCheck;
+use Cokama\HealthCheck\Checks\Server\MemoryLimitCheck;
+use Cokama\HealthCheck\Checks\Server\PhpExtensionsCheck;
+use Cokama\HealthCheck\Checks\Server\PhpLimitsCheck;
+use Cokama\HealthCheck\Checks\Server\PhpVersionCheck;
+use Cokama\HealthCheck\Checks\Server\ServerSoftwareCheck;
+use Cokama\HealthCheck\Checks\WordPress\CronCheck;
+use Cokama\HealthCheck\Checks\WordPress\DebugDisplayCheck;
+use Cokama\HealthCheck\Checks\WordPress\FileEditorCheck;
+use Cokama\HealthCheck\Checks\WordPress\InactivePluginsThemesCheck;
+use Cokama\HealthCheck\Checks\WordPress\ObjectCacheCheck;
+use Cokama\HealthCheck\Checks\WordPress\RestApiCheck;
+use Cokama\HealthCheck\Checks\WordPress\UpdatesCheck;
+use Cokama\HealthCheck\Cli\Command;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\SiteHealthBridge;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Core;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Filesystem\SizeScanner;
 
 /**
  * Singleton plugin entry.
@@ -79,17 +79,19 @@ final class Plugin {
 
 		$this->core = Core::boot(
 			array(
-				'plugin_file' => IWIEHC_FILE,
-				'slug'        => 'iworksie-health-check',
-				'prefix'      => 'iwiehc',
-				'name'        => __( 'Health Check', 'iworksie-health-check' ),
-				'version'     => IWIEHC_VERSION,
-				'text_domain' => 'iworksie-health-check',
-				'capability'  => $cap,
-				'wporg_url'   => 'https://wordpress.org/plugins/iworksie-health-check/',
-				'description' => __( 'Read-only health check: server, WordPress, database, disk space and dead weight, with plain-English fixes.', 'iworksie-health-check' ),
-				'icon'        => 'dashicons-heart',
-				'tagline'     => __( 'Read-only: never changes your site\'s settings, content or files.', 'iworksie-health-check' ),
+				'plugin_file'   => COKAMA_HC_FILE,
+				'slug'          => 'cokama-health-check',
+				'prefix'        => 'cokama_hc',
+				'name'          => __( 'Health Check', 'cokama-health-check' ),
+				'version'       => COKAMA_HC_VERSION,
+				'text_domain'   => 'cokama-health-check',
+				'capability'    => $cap,
+				'wporg_url'     => 'https://wordpress.org/plugins/cokama-health-check/',
+				'description'   => __( 'Read-only health check: server, WordPress, database, disk space and dead weight, with plain-English fixes.', 'cokama-health-check' ),
+				'icon'          => 'dashicons-heart',
+				'tagline'       => __( 'Read-only: never changes your site\'s settings, content or files.', 'cokama-health-check' ),
+				'site_page_url' => 'https://cokama.com/tools/health-check/',
+				'service_line'  => __( 'Rather someone fixed these for you? iWorks Ireland can look after your site on a yearly plan →', 'cokama-health-check' ),
 			)
 		);
 
@@ -101,16 +103,16 @@ final class Plugin {
 
 		$screens = new Screens( $this->core );
 		$this->core->menu()->add_submenu(
-			__( 'Health Check', 'iworksie-health-check' ),
-			__( 'Health Check', 'iworksie-health-check' ),
-			'iworksie-health-check',
+			__( 'Health Check', 'cokama-health-check' ),
+			__( 'Health Check', 'cokama-health-check' ),
+			'cokama-health-check',
 			array( $screens, 'render' )
 		);
 
 		$bridge = new SiteHealthBridge(
 			$this->core->checks(),
 			array( 'php_version', 'autoload_size', 'wp_cron', 'dead_weight_web_root' ),
-			'iWorks.ie Health Check'
+			'Cokama Health Check'
 		);
 		$bridge->hooks();
 
@@ -132,28 +134,28 @@ final class Plugin {
 			return;
 		}
 		wp_enqueue_script(
-			'iwiehc-admin',
-			IWIEHC_URL . 'assets/js/admin.js',
-			array( 'iwiehc-iwt-core' ),
-			IWIEHC_VERSION,
+			'cokama-hc-admin',
+			COKAMA_HC_URL . 'assets/js/admin.js',
+			array( 'cokama_hc-iwt-core' ),
+			COKAMA_HC_VERSION,
 			true
 		);
 		wp_localize_script(
-			'iwiehc-admin',
-			'iwiehcAdmin',
+			'cokama-hc-admin',
+			'cokama_hcAdmin',
 			array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'strings' => array(
-					'emailSending' => __( 'Sending…', 'iworksie-health-check' ),
-					'diskSaving'   => __( 'Saving disk summary…', 'iworksie-health-check' ),
+					'emailSending' => __( 'Sending…', 'cokama-health-check' ),
+					'diskSaving'   => __( 'Saving disk summary…', 'cokama-health-check' ),
 				),
 			)
 		);
 		wp_enqueue_style(
-			'iwiehc-admin',
-			IWIEHC_URL . 'assets/css/admin.css',
-			array( 'iwiehc-iwt-core' ),
-			IWIEHC_VERSION
+			'cokama-hc-admin',
+			COKAMA_HC_URL . 'assets/css/admin.css',
+			array( 'cokama_hc-iwt-core' ),
+			COKAMA_HC_VERSION
 		);
 	}
 

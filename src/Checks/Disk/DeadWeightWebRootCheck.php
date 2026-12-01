@@ -4,17 +4,17 @@
  *
  * Uses stored disk scan results when available and fresh; otherwise a shallow scan of ABSPATH.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Checks\Disk;
+namespace Cokama\HealthCheck\Checks\Disk;
 
-use IWorksIE\HealthCheck\Support\Bytes;
-use IWorksIE\HealthCheck\Support\DiskSummary;
-use IWorksIE\HealthCheck\Support\ResultsCache;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Check;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Result;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Filesystem\DeadWeight;
+use Cokama\HealthCheck\Support\Bytes;
+use Cokama\HealthCheck\Support\DiskSummary;
+use Cokama\HealthCheck\Support\ResultsCache;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Check;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Result;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Filesystem\DeadWeight;
 
 /**
  * Dangerous archives in the public tree.
@@ -49,7 +49,7 @@ final class DeadWeightWebRootCheck implements Check {
 
 	/** @return string */
 	public function label() {
-		return __( 'Backup files in the web root', 'iworksie-health-check' );
+		return __( 'Backup files in the web root', 'cokama-health-check' );
 	}
 
 	/** @return string */
@@ -59,8 +59,8 @@ final class DeadWeightWebRootCheck implements Check {
 
 	/** @return Result */
 	public function run() {
-		$why = __( 'Anyone who guesses the file name can download a database dump or full site archive if it sits inside the public web root.', 'iworksie-health-check' );
-		$fix = __( 'Move backups outside the public folder (or off the server), then delete the public copy after you confirm the safe copy works. Take care: this plugin never deletes files.', 'iworksie-health-check' );
+		$why = __( 'Anyone who guesses the file name can download a database dump or full site archive if it sits inside the public web root.', 'cokama-health-check' );
+		$fix = __( 'Move backups outside the public folder (or off the server), then delete the public copy after you confirm the safe copy works. Take care: this plugin never deletes files.', 'cokama-health-check' );
 
 		$raw        = array();
 		$scan_label = '';
@@ -72,12 +72,28 @@ final class DeadWeightWebRootCheck implements Check {
 			$raw        = $disk['web_root_risks'];
 			$scan_label = sprintf(
 				/* translators: %s: human time / date */
-				__( 'From the disk scan on %s', 'iworksie-health-check' ),
+				__( 'From the disk scan on %s', 'cokama-health-check' ),
 				self::format_scan_date( $disk_time )
 			);
 		} else {
-			$raw        = self::shallow_find( defined( 'ABSPATH' ) ? ABSPATH : '' );
-			$scan_label = __( 'From a shallow scan of the web root', 'iworksie-health-check' );
+			$extra = array();
+			if ( defined( 'WP_CONTENT_DIR' ) ) {
+				$extra[] = wp_normalize_path( WP_CONTENT_DIR );
+			}
+			if ( defined( 'WP_PLUGIN_DIR' ) ) {
+				$extra[] = wp_normalize_path( WP_PLUGIN_DIR );
+			}
+			if ( function_exists( 'wp_upload_dir' ) ) {
+				$uploads = wp_upload_dir();
+				if ( is_array( $uploads ) && ! empty( $uploads['basedir'] ) ) {
+					$extra[] = wp_normalize_path( (string) $uploads['basedir'] );
+				}
+			}
+			if ( function_exists( 'get_theme_root' ) ) {
+				$extra[] = wp_normalize_path( get_theme_root() );
+			}
+			$raw        = self::shallow_find( defined( 'ABSPATH' ) ? ABSPATH : '', $extra );
+			$scan_label = __( 'From a shallow scan of the web root', 'cokama-health-check' );
 		}
 
 		$classified = self::classify_matches( $raw );
@@ -86,10 +102,10 @@ final class DeadWeightWebRootCheck implements Check {
 		if ( empty( $found ) ) {
 			return Result::good(
 				$this->label(),
-				__( 'No obvious backup or SQL dumps were found in a shallow scan of the web root. Run a full Disk scan for a deeper look.', 'iworksie-health-check' ),
+				__( 'No obvious backup or SQL dumps were found in a shallow scan of the web root. Run a full Disk scan for a deeper look.', 'cokama-health-check' ),
 				array(
 					'why'  => $why,
-					'fix'  => __( 'No action needed unless a full disk scan finds more.', 'iworksie-health-check' ),
+					'fix'  => __( 'No action needed unless a full disk scan finds more.', 'cokama-health-check' ),
 					'data' => array(
 						'matches'    => array(),
 						'files'      => array(),
@@ -119,7 +135,7 @@ final class DeadWeightWebRootCheck implements Check {
 						'%d backup file or folder was found under the web root.',
 						'%d backup files or folders were found under the web root.',
 						$count,
-						'iworksie-health-check'
+						'cokama-health-check'
 					),
 					$count
 				),
@@ -128,14 +144,14 @@ final class DeadWeightWebRootCheck implements Check {
 		}
 
 		return Result::recommended(
-			__( 'Possible backup files in the web root', 'iworksie-health-check' ),
+			__( 'Possible backup files in the web root', 'cokama-health-check' ),
 			sprintf(
 				/* translators: %d: file/folder count */
 				_n(
 					'%d possible backup file or folder was found under the web root.',
 					'%d possible backup files or folders were found under the web root.',
 					$count,
-					'iworksie-health-check'
+					'cokama-health-check'
 				),
 				$count
 			),
@@ -336,7 +352,7 @@ final class DeadWeightWebRootCheck implements Check {
 				'relative' => DiskSummary::relative_path( $path ),
 				'bytes'    => $bytes,
 				'size'     => Bytes::format( $bytes ),
-				'kind'     => $is_dir ? __( 'folder', 'iworksie-health-check' ) : __( 'file', 'iworksie-health-check' ),
+				'kind'     => $is_dir ? __( 'folder', 'cokama-health-check' ) : __( 'file', 'cokama-health-check' ),
 				'severity' => $severity,
 			);
 		}
@@ -344,17 +360,25 @@ final class DeadWeightWebRootCheck implements Check {
 	}
 
 	/**
-	 * Shallow scan: ABSPATH and wp-content top level only (files and backup-named folders).
+	 * Shallow scan: WordPress root and content directory top level only.
 	 *
-	 * @param string $root Root path.
+	 * @param string            $root       WordPress root path (ABSPATH).
+	 * @param array<int,string> $extra_dirs Extra directories to scan (typically WP_CONTENT_DIR).
 	 * @return array<int,array{path:string,bytes:int,is_dir:bool}>
 	 */
-	public static function shallow_find( $root ) {
+	public static function shallow_find( $root, $extra_dirs = array() ) {
 		$root = rtrim( (string) $root, '/\\' );
 		if ( '' === $root || ! is_dir( $root ) ) {
 			return array();
 		}
-		$dirs  = array( $root, $root . '/wp-content' );
+		$dirs = array( $root );
+		foreach ( $extra_dirs as $extra ) {
+			$extra = rtrim( (string) $extra, '/\\' );
+			if ( '' !== $extra && is_dir( $extra ) ) {
+				$dirs[] = $extra;
+			}
+		}
+		$dirs  = array_values( array_unique( $dirs ) );
 		$found = array();
 		foreach ( $dirs as $dir ) {
 			if ( ! is_readable( $dir ) ) {

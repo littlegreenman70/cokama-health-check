@@ -2,21 +2,21 @@
 /**
  * Option owner guessing.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Tests\Unit;
+namespace Cokama\HealthCheck\Tests\Unit;
 
-use IWorksIE\HealthCheck\Support\OptionOwner;
+use Cokama\HealthCheck\Support\OptionOwner;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \IWorksIE\HealthCheck\Support\OptionOwner
+ * @covers \Cokama\HealthCheck\Support\OptionOwner
  */
 final class OptionOwnerTest extends TestCase {
 
 	public function test_guesses_by_slug_prefix() {
-		$slugs = array( 'woocommerce', 'wordfence', 'iworksie-health-check' );
+		$slugs = array( 'woocommerce', 'wordfence', 'cokama-health-check' );
 		$this->assertSame( 'woocommerce', OptionOwner::guess( 'woocommerce_queue_flush_rewrite_rules', $slugs ) );
 		$this->assertSame( 'wordfence', OptionOwner::guess( 'wordfence_version', $slugs ) );
 		$this->assertNull( OptionOwner::guess( 'siteurl', $slugs ) );

@@ -2,13 +2,13 @@
 /**
  * REST API reachability via rest_do_request (no HTTP).
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Checks\WordPress;
+namespace Cokama\HealthCheck\Checks\WordPress;
 
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Check;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Result;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Check;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Result;
 
 /**
  * Internal REST probe.
@@ -22,7 +22,7 @@ final class RestApiCheck implements Check {
 
 	/** @return string */
 	public function label() {
-		return __( 'REST API', 'iworksie-health-check' );
+		return __( 'REST API', 'cokama-health-check' );
 	}
 
 	/** @return string */
@@ -32,8 +32,8 @@ final class RestApiCheck implements Check {
 
 	/** @return Result */
 	public function run() {
-		$why = __( 'The REST API powers the block editor, many plugins, and mobile apps. If it fails, editing and integrations break.', 'iworksie-health-check' );
-		$fix = __( 'Disable security plugins briefly to test, check that pretty permalinks work, and look for PHP fatals in the debug log. Ask your host if a firewall is blocking /wp-json/.', 'iworksie-health-check' );
+		$why = __( 'The REST API powers the block editor, many plugins, and mobile apps. If it fails, editing and integrations break.', 'cokama-health-check' );
+		$fix = __( 'Disable security plugins briefly to test, check that pretty permalinks work, and look for PHP fatals in the debug log. Ask your host if a firewall is blocking /wp-json/.', 'cokama-health-check' );
 
 		$request  = new \WP_REST_Request( 'GET', '/wp/v2/types' );
 		$response = rest_do_request( $request );
@@ -41,7 +41,7 @@ final class RestApiCheck implements Check {
 		if ( ! ( $response instanceof \WP_REST_Response ) ) {
 			$msg = ( is_object( $response ) && method_exists( $response, 'get_error_message' ) )
 				? (string) $response->get_error_message()
-				: __( 'REST request failed.', 'iworksie-health-check' );
+				: __( 'REST request failed.', 'cokama-health-check' );
 			return Result::critical(
 				$this->label(),
 				$msg,
@@ -60,7 +60,7 @@ final class RestApiCheck implements Check {
 				$this->label(),
 				sprintf(
 					/* translators: 1: HTTP status, 2: message */
-					__( 'REST request failed with status %1$s: %2$s', 'iworksie-health-check' ),
+					__( 'REST request failed with status %1$s: %2$s', 'cokama-health-check' ),
 					(string) $status,
 					$msg
 				),
@@ -73,10 +73,10 @@ final class RestApiCheck implements Check {
 		}
 		return Result::good(
 			$this->label(),
-			__( 'REST API responded successfully to an internal /wp/v2/types request.', 'iworksie-health-check' ),
+			__( 'REST API responded successfully to an internal /wp/v2/types request.', 'cokama-health-check' ),
 			array(
 				'why'  => $why,
-				'fix'  => __( 'No action needed.', 'iworksie-health-check' ),
+				'fix'  => __( 'No action needed.', 'cokama-health-check' ),
 				'data' => array( 'status' => $status ),
 			)
 		);

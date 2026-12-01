@@ -1,14 +1,14 @@
 <?php
 /**
- * WP-CLI command: wp iworksie-health run
+ * WP-CLI command: wp cokama-health run
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Cli;
+namespace Cokama\HealthCheck\Cli;
 
-use IWorksIE\HealthCheck\Plugin;
-use IWorksIE\HealthCheck\Support\ResultsCache;
+use Cokama\HealthCheck\Plugin;
+use Cokama\HealthCheck\Support\ResultsCache;
 
 /**
  * CLI runner.
@@ -24,7 +24,7 @@ final class Command {
 		if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 			return;
 		}
-		\WP_CLI::add_command( 'iworksie-health', self::class );
+		\WP_CLI::add_command( 'cokama-health', self::class );
 	}
 
 	/**

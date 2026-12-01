@@ -2,13 +2,13 @@
 /**
  * Post revisions and expired transients counts.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Checks\Database;
+namespace Cokama\HealthCheck\Checks\Database;
 
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Check;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Result;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Check;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Result;
 
 /**
  * Revisions / transients.
@@ -22,7 +22,7 @@ final class RevisionsTransientsCheck implements Check {
 
 	/** @return string */
 	public function label() {
-		return __( 'Revisions and expired transients', 'iworksie-health-check' );
+		return __( 'Revisions and expired transients', 'cokama-health-check' );
 	}
 
 	/** @return string */
@@ -44,11 +44,11 @@ final class RevisionsTransientsCheck implements Check {
 			)
 		);
 
-		$why  = __( 'Revisions and expired transients are normal, but large piles waste database space and slow backups.', 'iworksie-health-check' );
-		$fix  = __( 'Use a trusted cleanup plugin or WP-CLI (wp transient delete --expired) after a backup. Limit revisions with WP_POST_REVISIONS in wp-config.php. This plugin never deletes data.', 'iworksie-health-check' );
+		$why  = __( 'Revisions and expired transients are normal, but large piles waste database space and slow backups.', 'cokama-health-check' );
+		$fix  = __( 'Use a trusted cleanup plugin or WP-CLI (wp transient delete --expired) after a backup. Limit revisions with WP_POST_REVISIONS in wp-config.php. This plugin never deletes data.', 'cokama-health-check' );
 		$desc = sprintf(
 			/* translators: 1: revision count, 2: expired transient count */
-			__( '%1$d post revisions and %2$d expired transients found.', 'iworksie-health-check' ),
+			__( '%1$d post revisions and %2$d expired transients found.', 'cokama-health-check' ),
 			$revisions,
 			$expired
 		);

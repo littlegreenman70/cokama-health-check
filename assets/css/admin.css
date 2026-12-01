@@ -3,36 +3,36 @@
 	display: none !important;
 }
 
-.iwiehc-last-checked {
+.cokama-hc-last-checked {
 	color: #646970;
 	margin: 0 0 16px;
 }
 
-.iwiehc-web-root-risks {
+.cokama-hc-web-root-risks {
 	margin: 8px 0;
 	padding-left: 1.25em;
 	font-family: Menlo, Consolas, Monaco, monospace;
 	font-size: 12px;
 }
 
-.iwiehc-scan-source {
+.cokama-hc-scan-source {
 	margin: 0;
 	color: #646970;
 	font-size: 12px;
 }
 
-.iwiehc-disk-results {
+.cokama-hc-disk-results {
 	margin-top: 8px;
 }
 
-.iwiehc-tools-card h2 {
+.cokama-hc-tools-card h2 {
 	margin-top: 0;
 }
 
-.iwiehc-test-email-result {
+.cokama-hc-test-email-result {
 	margin-top: 12px;
 }
 
-.iwiehc-report {
+.cokama-hc-report {
 	margin: 0;
 }

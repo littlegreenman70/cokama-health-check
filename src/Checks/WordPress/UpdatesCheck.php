@@ -2,13 +2,13 @@
 /**
  * Core / plugin / theme updates from existing transients only.
  *
- * @package IWorksIE\HealthCheck
+ * @package Cokama\HealthCheck
  */
 
-namespace IWorksIE\HealthCheck\Checks\WordPress;
+namespace Cokama\HealthCheck\Checks\WordPress;
 
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Check;
-use IWorksIE\HealthCheck\Vendor\IWorksIE\Core\Checks\Result;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Check;
+use Cokama\HealthCheck\Vendor\Cokama\Core\Checks\Result;
 
 /**
  * Pending updates (no remote HTTP).
@@ -22,7 +22,7 @@ final class UpdatesCheck implements Check {
 
 	/** @return string */
 	public function label() {
-		return __( 'Updates pending', 'iworksie-health-check' );
+		return __( 'Updates pending', 'cokama-health-check' );
 	}
 
 	/** @return string */
@@ -64,8 +64,8 @@ final class UpdatesCheck implements Check {
 		}
 
 		$count = count( $core_updates ) + count( $plugin_updates ) + count( $theme_updates );
-		$why   = __( 'Updates often include security fixes. Delaying them leaves known holes open.', 'iworksie-health-check' );
-		$fix   = __( 'Go to Dashboard → Updates, take a backup, then apply updates one group at a time and spot-check the site.', 'iworksie-health-check' );
+		$why   = __( 'Updates often include security fixes. Delaying them leaves known holes open.', 'cokama-health-check' );
+		$fix   = __( 'Go to Dashboard → Updates, take a backup, then apply updates one group at a time and spot-check the site.', 'cokama-health-check' );
 		$data  = array(
 			'core'    => $core_updates,
 			'plugins' => $plugin_updates,
@@ -75,7 +75,7 @@ final class UpdatesCheck implements Check {
 		if ( $major_behind ) {
 			return Result::critical(
 				$this->label(),
-				__( 'WordPress core is a major version behind. Update as soon as you can.', 'iworksie-health-check' ),
+				__( 'WordPress core is a major version behind. Update as soon as you can.', 'cokama-health-check' ),
 				array(
 					'why'  => $why,
 					'fix'  => $fix,
@@ -88,7 +88,7 @@ final class UpdatesCheck implements Check {
 				$this->label(),
 				sprintf(
 					/* translators: %d: number of pending updates */
-					_n( '%d update is pending.', '%d updates are pending.', $count, 'iworksie-health-check' ),
+					_n( '%d update is pending.', '%d updates are pending.', $count, 'cokama-health-check' ),
 					$count
 				),
 				array(
@@ -100,10 +100,10 @@ final class UpdatesCheck implements Check {
 		}
 		return Result::good(
 			$this->label(),
-			__( 'No pending updates in the cached WordPress update data.', 'iworksie-health-check' ),
+			__( 'No pending updates in the cached WordPress update data.', 'cokama-health-check' ),
 			array(
 				'why'  => $why,
-				'fix'  => __( 'Visit Dashboard → Updates occasionally so WordPress can refresh its update list.', 'iworksie-health-check' ),
+				'fix'  => __( 'Visit Dashboard → Updates occasionally so WordPress can refresh its update list.', 'cokama-health-check' ),
 				'data' => $data,
 			)
 		);
