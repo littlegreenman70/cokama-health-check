@@ -64,7 +64,7 @@ wp core install --url=http://localhost --title=Smoke --admin_user=smokeadmin --a
 WPV="$(wp core version)"
 echo "   WordPress $WPV, PHP $PHPV"
 
-docker exec "$WP" bash -s <<'EOS'
+docker exec -i "$WP" bash -s <<'EOS'
 set -euo pipefail
 mkdir -p /var/www/content /var/www/plugins /var/www/uploads
 cp -a /var/www/html/wp-content/. /var/www/content/
@@ -93,7 +93,7 @@ wp config set WP_PLUGIN_URL http://localhost/plugins --type=constant >/dev/null
 wp option update upload_path /var/www/uploads >/dev/null
 wp option update upload_url_path http://localhost/uploads >/dev/null
 
-docker exec "$WP" bash -s <<'EOS'
+docker exec -i "$WP" bash -s <<'EOS'
 set -euo pipefail
 rm -rf /var/www/html/wp-content
 cat > /etc/apache2/conf-available/custom-layout.conf <<'CONF'
@@ -150,7 +150,7 @@ if [ "$PLUGIN_DIR" = "/var/www/plugins" ]; then pass "WP_PLUGIN_DIR is /var/www/
 if [ "$UPLOAD_DIR" = "/var/www/uploads" ]; then pass "uploads basedir is /var/www/uploads"; else fail "uploads=$UPLOAD_DIR"; fi
 if [ "$THEME_DIR" = "/var/www/content/themes" ]; then pass "theme root is /var/www/content/themes"; else fail "themes=$THEME_DIR"; fi
 
-docker exec "$WP" bash -s <<'EOS'
+docker exec -i "$WP" bash -s <<'EOS'
 set -euo pipefail
 rm -rf /var/www/html/wp-content
 mkdir -p /var/www/uploads/2026 /var/www/plugins/cokama-seed /var/www/content/themes/cokama-seed /var/www/content/upgrade
@@ -163,7 +163,7 @@ chmod -R a+rX /var/www/content /var/www/plugins /var/www/uploads
 chown -R www-data:www-data /var/www/content /var/www/plugins /var/www/uploads
 ls -ld /var/www/content /var/www/plugins /var/www/uploads /var/www/content/themes
 ls -l /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bin /var/www/content/themes/cokama-seed/seed.bin
-apache2ctl restart >/dev/null 2>&1 || apachectl restart >/dev/null 2>&1 || true
+apache2ctl graceful >/dev/null 2>&1 || apachectl graceful >/dev/null 2>&1 || true
 EOS
 echo "   core VERSION: $(wp eval 'echo Cokama\HealthCheck\Vendor\Cokama\Core\Core::VERSION;')"
 echo "   seed sizes: $(wp eval 'foreach (array("/var/www/uploads/2026/cokama-seed.bin","/var/www/plugins/cokama-seed/seed.bin","/var/www/content/themes/cokama-seed/seed.bin") as $f) { echo $f, "=", @filesize($f), " "; }')"
@@ -184,7 +184,7 @@ done
 dash="$("${C[@]}" -o /dev/null -w '%{http_code}' -L http://localhost/wp-admin/)"
 if [ "$dash" = "200" ]; then pass "wp-admin dashboard HTTP 200"; else fail "wp-admin dashboard HTTP $dash"; fi
 
-docker exec "$WP" bash -s <<'EOS'
+docker exec -i "$WP" bash -s <<'EOS'
 set -euo pipefail
 rm -rf /var/www/html/wp-content
 mkdir -p /var/www/content/mu-plugins
@@ -223,20 +223,26 @@ else
 	fail "admin screen (HTTP $code)"
 fi
 echo "   apache layout: $(docker exec "$WP" sh -c 'cat /tmp/cokama-layout-check.txt 2>/dev/null || echo missing' | tr '\n' ' | ')"
-docker exec "$WP" bash -s <<'EOS'
-set -euo pipefail
-rm -rf /var/www/html/wp-content
-mkdir -p /var/www/uploads/2026 /var/www/plugins/cokama-seed /var/www/content/themes/cokama-seed
-chmod 0777 /var/www/content /var/www/plugins /var/www/uploads /var/www/uploads/2026 /var/www/plugins/cokama-seed /var/www/content/themes /var/www/content/themes/cokama-seed
-chown -R www-data:www-data /var/www/content /var/www/plugins /var/www/uploads
-php -r 'file_put_contents("/var/www/uploads/2026/cokama-seed.bin", str_repeat("U", 2097152)); file_put_contents("/var/www/plugins/cokama-seed/seed.bin", str_repeat("P", 2097152)); file_put_contents("/var/www/content/themes/cokama-seed/seed.bin", str_repeat("T", 2097152));'
-chown www-data:www-data /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bin /var/www/content/themes/cokama-seed/seed.bin
-chmod 0666 /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bin /var/www/content/themes/cokama-seed/seed.bin
-ls -ld /var/www/content /var/www/plugins /var/www/uploads
-ls -l /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bin /var/www/content/themes/cokama-seed/seed.bin
-EOS
-echo "   www-data ls: $(docker exec -u www-data "$WP" ls -l /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bin /var/www/content/themes/cokama-seed/seed.bin | tr '\n' ' | ')"
+docker exec "$WP" rm -rf /var/www/html/wp-content
+docker exec "$WP" mkdir -p /var/www/uploads/2026 /var/www/plugins/cokama-seed /var/www/content/themes/cokama-seed
+docker exec "$WP" chmod 0777 /var/www/content /var/www/plugins /var/www/uploads /var/www/uploads/2026 /var/www/plugins/cokama-seed /var/www/content/themes /var/www/content/themes/cokama-seed
+docker exec "$WP" chown -R www-data:www-data /var/www/content /var/www/plugins /var/www/uploads
+docker exec "$WP" php -r 'file_put_contents("/var/www/uploads/2026/cokama-seed.bin", str_repeat("U", 2097152)); file_put_contents("/var/www/plugins/cokama-seed/seed.bin", str_repeat("P", 2097152)); file_put_contents("/var/www/content/themes/cokama-seed/seed.bin", str_repeat("T", 2097152));'
+docker exec "$WP" chown www-data:www-data /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bin /var/www/content/themes/cokama-seed/seed.bin
+docker exec "$WP" chmod 0666 /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bin /var/www/content/themes/cokama-seed/seed.bin
+echo "   seed ls (root):"
+docker exec "$WP" ls -ld /var/www/content /var/www/plugins /var/www/uploads
+docker exec "$WP" ls -l /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bin /var/www/content/themes/cokama-seed/seed.bin
+echo "   www-data ls:"
+docker exec -u www-data "$WP" ls -l /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bin /var/www/content/themes/cokama-seed/seed.bin
 echo "   www-data stat: $(wp eval 'foreach (array("/var/www/uploads","/var/www/content","/var/www/plugins","/var/www/uploads/2026/cokama-seed.bin","/var/www/plugins/cokama-seed/seed.bin","/var/www/content/themes/cokama-seed/seed.bin") as $p) { echo $p, " dir=", is_dir($p)?"1":"0", " file=", is_file($p)?"1":"0", " read=", is_readable($p)?"1":"0", " size=", (is_file($p)?(int)filesize($p):-1), " perms=", (file_exists($p)?substr(sprintf("%o",fileperms($p)),-4):"-"), "; "; }')"
+for seed in /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bin /var/www/content/themes/cokama-seed/seed.bin; do
+	if docker exec "$WP" test -f "$seed"; then
+		pass "seed exists $seed"
+	else
+		fail "seed missing $seed"
+	fi
+done
 
 python3 - "$WORK/page.html" "$WORK/nonces.txt" <<'PY'
 import re, sys
