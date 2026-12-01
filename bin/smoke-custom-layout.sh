@@ -150,12 +150,34 @@ if [ "$PLUGIN_DIR" = "/var/www/plugins" ]; then pass "WP_PLUGIN_DIR is /var/www/
 if [ "$UPLOAD_DIR" = "/var/www/uploads" ]; then pass "uploads basedir is /var/www/uploads"; else fail "uploads=$UPLOAD_DIR"; fi
 if [ "$THEME_DIR" = "/var/www/content/themes" ]; then pass "theme root is /var/www/content/themes"; else fail "themes=$THEME_DIR"; fi
 
+docker exec "$WP" bash -s <<'EOS'
+set -euo pipefail
+rm -rf /var/www/html/wp-content
+mkdir -p /var/www/content/themes /var/www/content/upgrade /var/www/plugins /var/www/uploads
+dd if=/dev/zero of=/var/www/uploads/cokama-seed.bin bs=1048576 count=2 status=none
+dd if=/dev/zero of=/var/www/plugins/cokama-seed.bin bs=1048576 count=2 status=none
+dd if=/dev/zero of=/var/www/content/themes/cokama-seed.bin bs=1048576 count=2 status=none
+chown -R www-data:www-data /var/www/content /var/www/plugins /var/www/uploads
+echo "   layout:"; ls -ld /var/www/content /var/www/plugins /var/www/uploads /var/www/content/themes
+echo "   seeds:"; ls -l /var/www/uploads/cokama-seed.bin /var/www/plugins/cokama-seed.bin /var/www/content/themes/cokama-seed.bin
+apache2ctl restart >/dev/null 2>&1 || apachectl restart >/dev/null 2>&1 || true
+EOS
+echo "   outermost roots: $(wp eval 'echo implode(" ", Cokama\HealthCheck\Vendor\Cokama\Core\Filesystem\SizeScanner::outermost_allowed_roots());')"
+
 IP="$(docker inspect -f "{{(index .NetworkSettings.Networks \"$NET\").IPAddress}}" "$WP")"
 C=(curl -sS --resolve "localhost:80:$IP" -b "$WORK/jar" -c "$WORK/jar")
-"${C[@]}" -o /dev/null http://localhost/wp-login.php
-"${C[@]}" -o /dev/null -d "log=smokeadmin&pwd=smoke-pass-123&testcookie=1&redirect_to=http%3A%2F%2Flocalhost%2Fwp-admin%2F" http://localhost/wp-login.php
 docker exec "$WP" rm -f /var/www/html/.maintenance
 wp option delete auto_updater.lock >/dev/null 2>&1 || true
+for _ in $(seq 1 30); do
+	if [ "$("${C[@]}" -o /dev/null -w '%{http_code}' http://localhost/wp-login.php || true)" = "200" ]; then
+		break
+	fi
+	sleep 1
+done
+"${C[@]}" -o /dev/null http://localhost/wp-login.php
+"${C[@]}" -o /dev/null -d "log=smokeadmin&pwd=smoke-pass-123&testcookie=1&rememberme=forever&wp-submit=Log+In&redirect_to=http%3A%2F%2Flocalhost%2Fwp-admin%2F" http://localhost/wp-login.php
+dash="$("${C[@]}" -o /dev/null -w '%{http_code}' -L http://localhost/wp-admin/)"
+if [ "$dash" = "200" ]; then pass "wp-admin dashboard HTTP 200"; else fail "wp-admin dashboard HTTP $dash"; fi
 
 code="$("${C[@]}" -o "$WORK/page.html" -w '%{http_code}' 'http://localhost/wp-admin/admin.php?page=cokama-health-check')"
 if [ "$code" = "200" ] && grep -q "Health Check" "$WORK/page.html"; then
@@ -190,6 +212,8 @@ ajax() {
 if [ -n "$JOBS_NONCE" ]; then
 	start_code="$(ajax "$WORK/start.json" --data-urlencode "action=cokama_hc_job_start" --data-urlencode "nonce=$JOBS_NONCE" --data-urlencode "job_id=size_scanner")"
 	if [ "$start_code" = "200" ]; then pass "size_scanner start HTTP 200"; else fail "size_scanner start HTTP $start_code"; fi
+	echo "   start.json: $(head -c 500 "$WORK/start.json")"
+	echo "   job extra_roots: $(wp eval 'echo implode(" ", (array) ( get_option("cokama_hc_job_size_scanner")["extra_roots"] ?? array() ) );')"
 	done_scan=0
 	for _ in $(seq 1 400); do
 		step_code="$(ajax "$WORK/step.json" --data-urlencode "action=cokama_hc_job_step" --data-urlencode "nonce=$JOBS_NONCE" --data-urlencode "job_id=size_scanner")"

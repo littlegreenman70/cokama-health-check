@@ -220,8 +220,8 @@ final class DiskSummary {
 	 * @return array<string,mixed>|null
 	 */
 	private static function find_tree_node( array $tree, $path ) {
-		$path      = wp_normalize_path( $path );
-		$node_path = isset( $tree['path'] ) ? wp_normalize_path( (string) $tree['path'] ) : '';
+		$path      = rtrim( wp_normalize_path( $path ), '/' );
+		$node_path = isset( $tree['path'] ) ? rtrim( wp_normalize_path( (string) $tree['path'] ), '/' ) : '';
 		if ( $node_path === $path ) {
 			return $tree;
 		}
