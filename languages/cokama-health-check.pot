@@ -21,7 +21,7 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #: cokama-health-check.php
-msgid "https://iworks.ie/wp-tools/health-check/"
+msgid "https://cokama.com/tools/health-check/"
 msgstr ""
 
 #. Description of the plugin
@@ -36,7 +36,7 @@ msgstr ""
 
 #. Author URI of the plugin
 #: cokama-health-check.php
-msgid "https://iworks.ie/"
+msgid "https://cokama.com/"
 msgstr ""
 
 #. translators: 1: required PHP version, 2: current PHP version

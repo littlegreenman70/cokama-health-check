@@ -33,7 +33,7 @@ Extra capabilities beyond core Site Health:
 
 Privacy: this plugin makes no external requests and collects no data. It only reads local WordPress, PHP and filesystem information.
 
-Need a custom plugin? iWorks Ireland builds them: https://www.iworks.ie
+Need a custom plugin? iWorks Ireland builds them: https://cokama.com/contact-us
 
 == Installation ==
 
@@ -71,6 +71,7 @@ No. It makes no external HTTP requests and collects no analytics.
 
 = 1.2.20 =
 * Renamed to Cokama Health Check. Improved file path handling and output escaping.
+* Plugin links now point to cokama.com.
 
 = 1.2.19 =
 * Version set to 1.2.19 for wordpress.org submission.
@@ -101,7 +102,7 @@ No. It makes no external HTTP requests and collects no analytics.
 == Upgrade Notice ==
 
 = 1.2.20 =
-Renamed to Cokama Health Check. Improved file path handling and output escaping.
+Renamed to Cokama Health Check. Improved file path handling and output escaping. Plugin links now point to cokama.com.
 
 = 1.2.19 =
 Updated shared core footer actions and kept the backup false-positive fix.
@@ -124,4 +125,4 @@ Updated shared core to 1.0.1 for a faster, lighter disk scan.
 = 1.0.0 =
 Initial release.
 
-Cokama plugins are made by iWorks Ireland: https://iworks.ie/wp-tools/
+Cokama plugins are made by iWorks Ireland: https://cokama.com/tools/

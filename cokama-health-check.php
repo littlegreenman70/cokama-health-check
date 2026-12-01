@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name:       Cokama Health Check
- * Plugin URI:        https://iworks.ie/wp-tools/health-check/
+ * Plugin URI:        https://cokama.com/tools/health-check/
  * Description:       Read-only site health checks with plain-English fixes, disk and dead-weight finder, and a shareable report. Never changes your site.
  * Version:           1.2.20
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            iWorks Ireland
- * Author URI:        https://iworks.ie/
+ * Author URI:        https://cokama.com/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       cokama-health-check
