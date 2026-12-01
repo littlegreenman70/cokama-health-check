@@ -153,13 +153,16 @@ if [ "$THEME_DIR" = "/var/www/content/themes" ]; then pass "theme root is /var/w
 docker exec "$WP" bash -s <<'EOS'
 set -euo pipefail
 rm -rf /var/www/html/wp-content
-mkdir -p /var/www/content/themes /var/www/content/upgrade /var/www/plugins /var/www/uploads
-dd if=/dev/zero of=/var/www/uploads/cokama-seed.bin bs=1048576 count=2 status=none
-dd if=/dev/zero of=/var/www/plugins/cokama-seed.bin bs=1048576 count=2 status=none
-dd if=/dev/zero of=/var/www/content/themes/cokama-seed.bin bs=1048576 count=2 status=none
+mkdir -p /var/www/uploads/2026 /var/www/plugins/cokama-seed /var/www/content/themes/cokama-seed /var/www/content/upgrade
+printf '<?php\n/* Plugin Name: Cokama Seed */\n' > /var/www/plugins/cokama-seed/cokama-seed.php
+printf '/* Theme Name: Cokama Seed */\n' > /var/www/content/themes/cokama-seed/style.css
+dd if=/dev/zero of=/var/www/uploads/2026/cokama-seed.bin bs=1048576 count=2 status=none
+dd if=/dev/zero of=/var/www/plugins/cokama-seed/seed.bin bs=1048576 count=2 status=none
+dd if=/dev/zero of=/var/www/content/themes/cokama-seed/seed.bin bs=1048576 count=2 status=none
+chmod -R a+rX /var/www/content /var/www/plugins /var/www/uploads
 chown -R www-data:www-data /var/www/content /var/www/plugins /var/www/uploads
-echo "   layout:"; ls -ld /var/www/content /var/www/plugins /var/www/uploads /var/www/content/themes
-echo "   seeds:"; ls -l /var/www/uploads/cokama-seed.bin /var/www/plugins/cokama-seed.bin /var/www/content/themes/cokama-seed.bin
+ls -ld /var/www/content /var/www/plugins /var/www/uploads /var/www/content/themes
+ls -l /var/www/uploads/2026/cokama-seed.bin /var/www/plugins/cokama-seed/seed.bin /var/www/content/themes/cokama-seed/seed.bin
 apache2ctl restart >/dev/null 2>&1 || apachectl restart >/dev/null 2>&1 || true
 EOS
 echo "   outermost roots: $(wp eval 'echo implode(" ", Cokama\HealthCheck\Vendor\Cokama\Core\Filesystem\SizeScanner::outermost_allowed_roots());')"
@@ -178,6 +181,33 @@ done
 "${C[@]}" -o /dev/null -d "log=smokeadmin&pwd=smoke-pass-123&testcookie=1&rememberme=forever&wp-submit=Log+In&redirect_to=http%3A%2F%2Flocalhost%2Fwp-admin%2F" http://localhost/wp-login.php
 dash="$("${C[@]}" -o /dev/null -w '%{http_code}' -L http://localhost/wp-admin/)"
 if [ "$dash" = "200" ]; then pass "wp-admin dashboard HTTP 200"; else fail "wp-admin dashboard HTTP $dash"; fi
+
+docker exec "$WP" bash -s <<'EOS'
+set -euo pipefail
+rm -rf /var/www/html/wp-content
+cat > /var/www/html/cokama-layout-check.php <<'PHP'
+<?php
+header('Content-Type: text/plain');
+echo 'open_basedir=', (string) ini_get('open_basedir'), "\n";
+foreach (array('/var/www/content', '/var/www/plugins', '/var/www/uploads', '/var/www/html') as $p) {
+	echo $p,
+		' dir=', is_dir($p) ? '1' : '0',
+		' read=', is_readable($p) ? '1' : '0',
+		' link=', is_link($p) ? '1' : '0',
+		"\n";
+}
+foreach (array(
+	'/var/www/uploads/2026/cokama-seed.bin',
+	'/var/www/plugins/cokama-seed/seed.bin',
+	'/var/www/content/themes/cokama-seed/seed.bin',
+) as $f) {
+	$sz = is_file($f) ? (int) filesize($f) : -1;
+	echo $f, ' size=', $sz, ' read=', is_readable($f) ? '1' : '0', "\n";
+}
+PHP
+EOS
+echo "   apache layout: $("${C[@]}" http://localhost/cokama-layout-check.php | tr '\n' ' | ')"
+docker exec "$WP" rm -f /var/www/html/cokama-layout-check.php /var/www/html/.maintenance
 
 code="$("${C[@]}" -o "$WORK/page.html" -w '%{http_code}' 'http://localhost/wp-admin/admin.php?page=cokama-health-check')"
 if [ "$code" = "200" ] && grep -q "Health Check" "$WORK/page.html"; then
@@ -257,6 +287,10 @@ outside = int(b.get('outside') or 0)
 print('   breakdown uploads=%s plugins=%s themes=%s content=%s outside=%s total=%s' % (
 	uploads, plugins, themes, content, outside, total
 ))
+print('   unreadable:', summary.get('unreadable') or [])
+print('   tree children:', [
+	(n.get('path'), n.get('bytes')) for n in (summary.get('top_folders') or [])[:8]
+])
 ok = True
 if uploads < 2 * 1048576:
 	print('   FAIL uploads not found at custom path')
