@@ -80,6 +80,18 @@ final class DeadWeightWebRootCheck implements Check {
 			if ( defined( 'WP_CONTENT_DIR' ) ) {
 				$extra[] = wp_normalize_path( WP_CONTENT_DIR );
 			}
+			if ( defined( 'WP_PLUGIN_DIR' ) ) {
+				$extra[] = wp_normalize_path( WP_PLUGIN_DIR );
+			}
+			if ( function_exists( 'wp_upload_dir' ) ) {
+				$uploads = wp_upload_dir();
+				if ( is_array( $uploads ) && ! empty( $uploads['basedir'] ) ) {
+					$extra[] = wp_normalize_path( (string) $uploads['basedir'] );
+				}
+			}
+			if ( function_exists( 'get_theme_root' ) ) {
+				$extra[] = wp_normalize_path( get_theme_root() );
+			}
 			$raw        = self::shallow_find( defined( 'ABSPATH' ) ? ABSPATH : '', $extra );
 			$scan_label = __( 'From a shallow scan of the web root', 'cokama-health-check' );
 		}
